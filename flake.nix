@@ -64,19 +64,20 @@
           ./modules/home-manager/terminal
         ];
         msi = commonModules ++ [
+          ./modules/home-manager/ai
           ./modules/home-manager/browser
           ./modules/home-manager/desktop
           ./modules/home-manager/editor
           nvim-config.homeModules.default
           ./modules/home-manager/geospatial
           ./modules/home-manager/graphics
-          ./modules/home-manager/llm
           ./modules/home-manager/misc
           ./modules/home-manager/office
           ./modules/home-manager/security
           ./modules/home-manager/terminal
         ];
         wsl = commonModules ++ [
+          ./modules/home-manager/ai-wsl
           ./modules/home-manager/editor-wsl
           ./modules/home-manager/geospatial-wsl
           ./modules/home-manager/graphics-wsl

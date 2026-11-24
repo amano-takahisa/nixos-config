@@ -259,7 +259,7 @@ nix flake update llm-agents
 [oh-my-pi](https://github.com/can1357/oh-my-pi) (`omp`) is installed on the msi
 host from nixpkgs (`pkgs.omp`) to use its binary cache when available, accepting
 a potentially older version. The pinned `oh-my-pi` flake input provides only
-the home-manager module (`modules/home-manager/misc/oh-my-pi/default.nix`).
+the home-manager module (`modules/home-manager/ai/oh-my-pi/default.nix`).
 Declarative settings go in `programs.omp.settings`.
 
 ```bash

@@ -15,7 +15,7 @@
 ## 共通スキル
 
 Claude Code、Codex CLI、oh-my-piから同じ正本のスキルを利用します。呼び出し方と推奨フローは
-[`modules/home-manager/misc/agent-workflow/README.md`](../../modules/home-manager/misc/agent-workflow/README.md)
+[`modules/home-manager/ai/agent-workflow/README.md`](../../modules/home-manager/ai/agent-workflow/README.md)
 を参照してください。
 
 - `write-plan`: 長期作業の計画を作成・一覧・表示

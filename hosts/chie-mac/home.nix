@@ -18,9 +18,9 @@
     ../../modules/home-manager/vcs/ghq
     ../../modules/home-manager/vcs/lazygit
     ../../modules/home-manager/terminal/tmux
-    ../../modules/home-manager/misc/openai
-    ../../modules/home-manager/misc/oh-my-pi
-    ../../modules/home-manager/misc/agent-workflow
+    ../../modules/home-manager/ai/openai
+    ../../modules/home-manager/ai/oh-my-pi
+    ../../modules/home-manager/ai/agent-workflow
   ];
 
   home = {

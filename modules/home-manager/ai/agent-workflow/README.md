@@ -118,6 +118,6 @@ to happen concurrently.
 ## NixOS browser setup for oh-my-pi
 
 The oh-my-pi-specific Chrome/CDP instructions are maintained in
-`modules/home-manager/misc/oh-my-pi/BROWSER.md` and installed as
+`modules/home-manager/ai/oh-my-pi/BROWSER.md` and installed as
 `~/.omp/agent/BROWSER.md`. Read them only when using oh-my-pi's browser on this
 host; other tools keep using their own browser integrations.

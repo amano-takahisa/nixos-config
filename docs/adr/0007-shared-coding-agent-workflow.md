@@ -28,7 +28,7 @@ Codex CLIも使い、各ツールのサブスクリプションや利用上限�
 
 選択した選択肢: "Agent Skills形式とAGENTS.mdを正本にし、Home Managerで各ツールへリンクする"
 
-`modules/home-manager/misc/agent-workflow/` に共有の `AGENTS.md`、スキル、使い方を置く。
+`modules/home-manager/ai/agent-workflow/` に共有の `AGENTS.md`、スキル、使い方を置く。
 Claude Code、Codex CLI、oh-my-piそれぞれの標準ディレクトリから同じソースを読むようにし、
 ツール固有の認証・モデル・権限・ブラウザ・hook設定は別々に保つ。
 
@@ -61,4 +61,4 @@ Claude Code、Codex CLI、oh-my-piそれぞれの標準ディレクトリから�
 
 - [ADR-0004: LLM並列実装パイプライン（fanout）の採用](0004-llm-fanout-pipeline.md)
 - [ADR-0005: reviewer承認+機械的ゲートのみでの自動マージ（人間承認なし）](0005-fanout-auto-merge-without-human-approval.md)
-- [共通Coding Agentワークフローの使い方](../../modules/home-manager/misc/agent-workflow/README.md)
+- [共通Coding Agentワークフローの使い方](../../modules/home-manager/ai/agent-workflow/README.md)
