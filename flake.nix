@@ -1,5 +1,5 @@
 {
-  description = "NixOS and Home Manager configuration for sx2, msi, wsl, and chie-mac";
+  description = "NixOS and Home Manager configuration for sx2, msi, tw, wsl, and chie-mac";
 
   inputs = {
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -63,6 +63,18 @@
           ./modules/home-manager/terminal
         ];
         msi = commonModules ++ [
+          ./modules/home-manager/ai
+          ./modules/home-manager/browser
+          ./modules/home-manager/desktop
+          nvim-config.homeModules.default
+          ./modules/home-manager/geospatial
+          ./modules/home-manager/graphics
+          ./modules/home-manager/misc
+          ./modules/home-manager/office
+          ./modules/home-manager/security
+          ./modules/home-manager/terminal
+        ];
+        tw = commonModules ++ [
           ./modules/home-manager/ai
           ./modules/home-manager/browser
           ./modules/home-manager/desktop
@@ -155,6 +167,15 @@
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
             (mkHomeManager "msi")
+          ];
+        };
+
+        tw = nixpkgs.lib.nixosSystem {
+          modules = [
+            ./hosts/tw/configuration.nix
+            home-manager.nixosModules.home-manager
+            sops-nix.nixosModules.sops
+            (mkHomeManager "tw")
           ];
         };
 
