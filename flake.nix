@@ -58,7 +58,6 @@
         sx2 = commonModules ++ [
           ./modules/home-manager/browser
           ./modules/home-manager/desktop
-          ./modules/home-manager/editor
           nvim-config.homeModules.default
           ./modules/home-manager/security
           ./modules/home-manager/terminal
@@ -67,7 +66,6 @@
           ./modules/home-manager/ai
           ./modules/home-manager/browser
           ./modules/home-manager/desktop
-          ./modules/home-manager/editor
           nvim-config.homeModules.default
           ./modules/home-manager/geospatial
           ./modules/home-manager/graphics
@@ -78,7 +76,7 @@
         ];
         wsl = commonModules ++ [
           ./modules/home-manager/ai-wsl
-          ./modules/home-manager/editor-wsl
+          nvim-config.homeModules.default
           ./modules/home-manager/geospatial-wsl
           ./modules/home-manager/graphics-wsl
           ./modules/home-manager/misc-wsl
