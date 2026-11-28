@@ -10,29 +10,38 @@ Multi-host NixOS and macOS user configuration managed with Nix flakes and home-m
 | -------- | --------------------- | ------------ | ------------------------------------------------ |
 | msi      | Desktop               | KDE Plasma 6 | NVIDIA/CUDA, Waydroid, Podman, Geospatial tools  |
 | sx2      | Desktop               | KDE Plasma 6 | Lightweight desktop                              |
+| tw       | Desktop               | KDE Plasma 6 | Nixvim, Geospatial tools, Windows 11 boot entry  |
 | wsl      | WSL2                  | None         | Terminal-focused                                 |
 | chie-mac | macOS (Apple Silicon) | SSH          | Standalone Home Manager for takahisa; shared Mac |
 
 ## Quick Start
 
-### User environment (no sudo)
+### NixOS with integrated Home Manager
 
-Rebuilds only user environment via home-manager. Defaults to `$USER@$HOSTNAME` and `switch`.
-
-```bash
-./home-rebuild.sh                    # current user@host, switch
-./home-rebuild.sh takahisa@msi switch
-```
-
-### System-wide (requires sudo)
-
-Full NixOS system rebuild. Defaults to `$HOSTNAME` and `switch`.
+On `msi`, `sx2`, `tw`, and `wsl`, `rebuild.sh` applies the NixOS configuration and
+the Home Manager configuration for `takahisa` together. Use it when updating the
+integrated profile, including changes to user packages or dotfiles. The script
+uses `sudo` and defaults to `$HOSTNAME` and `switch`.
 
 ```bash
-./rebuild.sh                         # current host, switch
 ./rebuild.sh msi switch
-./rebuild.sh msi test                # test without making it the boot default
+./rebuild.sh msi test   # Apply temporarily and keep the current boot default
+./rebuild.sh tw build  # Build without activating
 ```
+
+### Standalone Home Manager
+
+`home-rebuild.sh` applies only the standalone Home Manager profile and runs
+without `sudo`. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
+`takahisa@sx2`, and `takahisa@wsl`. It defaults to `switch` and uses
+`$USER@$HOSTNAME` on Linux or `$USER@chie-mac` on macOS.
+
+```bash
+./home-rebuild.sh takahisa@chie-mac switch
+./home-rebuild.sh takahisa@msi build  # Build the standalone profile without activating
+```
+
+For an integrated NixOS profile, `rebuild.sh` is the only activation step.
 
 ## Setup
 
@@ -77,8 +86,7 @@ The activated environment provides ghq and Git, with `ghq.root` set to
 `~/ghq/personal`, so subsequent use does not need the temporary Nix command or
 the `GHQ_ROOT` override.
 
-Use the branch containing the Mac configuration until it is merged. New local
-files must be added to Git before building a Git flake. Home Manager reports
+New local files must be added to Git before building a Git flake. Home Manager reports
 conflicting existing dotfiles: review and move those files aside individually
 before retrying; do not overwrite them blindly. Authenticate Codex, omp, and GitHub
 as `takahisa` separately; credentials are not copied from Chie or stored here.
@@ -182,7 +190,90 @@ Then rebuild again from the cloned repository.
 
 Use the NixOS installer and follow its guide.
 
+#### First setup on `tw`
+
+After the graphical installation, log in as `takahisa` and open Konsole. The
+repository already contains the `tw` host configuration. If you repartitioned
+or reinstalled, check the filesystem UUIDs and mount points against the new
+`/etc/nixos/hardware-configuration.nix` before using the checked-in configuration.
+
+1. Create a dedicated GitHub SSH key on `tw`. Accept the default filename if it
+   is available.
+
+   ```bash
+   ssh-keygen -t ed25519 -C "takahisa@tw"
+   cat ~/.ssh/id_ed25519.pub
+   ```
+
+   Register the displayed public key as an authentication key in [GitHub SSH
+   settings](https://github.com/settings/keys), then test the connection.
+
+   ```bash
+   ssh -T git@github.com
+   ```
+
+   On first connection, compare the server fingerprint with [GitHub's published
+   fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
+   before accepting it. GitHub should greet you by your account name.
+
+2. Enable flakes for this shell and open a temporary Bash with ghq and Git.
+
+   ```bash
+   export NIX_CONFIG='extra-experimental-features = nix-command flakes'
+   nix shell nixpkgs#ghq nixpkgs#git -c bash
+   ```
+
+   In that shell, clone the repository and build the configuration.
+
+   ```bash
+   GHQ_ROOT="$HOME/ghq/personal" ghq get git@github.com:amano-takahisa/nixos-config.git
+   cd ~/ghq/personal/github.com/amano-takahisa/nixos-config
+   ./rebuild.sh tw build
+   ```
+
+3. Restore the existing [user age key](#restore-after-reinstall) to
+   `~/.config/sops/age/keys.txt` before activating Home Manager. Apply the new
+   configuration temporarily from the same shell.
+
+   ```bash
+   ./rebuild.sh tw test
+   systemctl status home-manager-takahisa.service --no-pager
+   ```
+
+   If activation reports `Existing file` for `~/.config/user-dirs.dirs`, move
+   that file to a unique backup directory and retry Home Manager.
+
+   ```bash
+   backup_dir=$(mktemp -d "$HOME/.config/hm-backup.XXXXXX") &&
+     mv -- "$HOME/.config/user-dirs.dirs" "$backup_dir/" &&
+     sudo systemctl restart home-manager-takahisa.service
+   systemctl status home-manager-takahisa.service --no-pager
+   ```
+
+   For other activation errors, inspect the log with
+   `sudo journalctl -b -u home-manager-takahisa.service -n 60 --no-pager`.
+
+4. After Home Manager activates successfully, check `nvim --version` in a new
+   Konsole. To make the new configuration the boot default, run this from the
+   repository root.
+
+   ```bash
+   NIX_CONFIG='extra-experimental-features = nix-command flakes' ./rebuild.sh tw switch &&
+     sudo reboot
+   ```
+
+   After logging in again, verify the hostname, Nixvim, and user secrets.
+
+   ```bash
+   hostname
+   nvim --version
+   systemctl status home-manager-takahisa.service --no-pager
+   systemctl --user status sops-nix.service --no-pager
+   ```
+
 #### Post-installation
+
+Steps 1–3 apply when adding a native host without a checked-in configuration.
 
 1. Generate hardware configuration:
 
@@ -206,7 +297,7 @@ Use the NixOS installer and follow its guide.
 
    Select Band B/G (2.4 GHz) for your Wi-Fi connection.
 
-5. **Japanese input (Fcitx 5 / Mozc)**:
+5. **Japanese input (Fcitx 5 / Mozc on `msi` and `sx2`)**:
    - System Settings > Virtual keyboard > select "Fcitx 5"
      (see [Fcitx 5 on Wayland](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma))
    - System Settings > Input Method > Add Input Method > search and add Mozc
@@ -225,7 +316,7 @@ Use the NixOS installer and follow its guide.
    # Neovim Copilot
    # :Copilot auth
 
-   # Docker (rootless)
+   # Docker (rootless, on msi and sx2)
    systemctl --user enable --now docker
    docker run hello-world
    ```
@@ -301,9 +392,9 @@ also just go stale between nixpkgs releases). Verify with a real build using the
    new commit SHA and set `version` to that commit's date), and temporarily
    set `hash = pkgs.lib.fakeHash;` (also `vendorHash = pkgs.lib.fakeHash;` for
    `buildGoModule` packages like `gwq`).
-2. Build it. Rebuilding the affected config works, e.g. `./home-rebuild.sh
-takahisa@HOST_NAME switch` for a home-manager package like `gwq`, or
-   `./rebuild.sh HOST_NAME switch` for a system module like `fonts.nix`.
+2. Build the affected configuration. Use `./rebuild.sh HOST_NAME build` for an
+   integrated NixOS profile, including Home Manager packages such as `gwq`.
+   For a standalone profile, use `./home-rebuild.sh takahisa@HOST_NAME build`.
 
    Or test the derivation in isolation, e.g. for `gwq`:
 
@@ -340,6 +431,10 @@ Secrets are encrypted with [age](https://github.com/FiloSottile/age) via [sops-n
 | User   | Age key (`~/.config/sops/age/keys.txt`)        | `~/.config/sops-nix/secrets/<name>` |
 
 ### New Host Setup
+
+For hosts that use system secrets, prepare a decryption key using the steps
+below. For the current `tw` configuration, follow [First setup on `tw`](#first-setup-on-tw)
+and restore the user key.
 
 1. Build the system to generate SSH host keys:
 
@@ -380,8 +475,11 @@ Secrets are encrypted with [age](https://github.com/FiloSottile/age) via [sops-n
 
 ### Restore after Reinstall
 
+On `tw`, restore the user age key before activating the integrated profile.
+Restore the system keys on hosts that use them to decrypt system secrets.
+
 ```bash
-# Restore SSH host key
+# Restore the SSH host key if this host uses it to decrypt system secrets
 sudo install -m600 -o root -g root /path/to/backup/ssh_host_ed25519_key /etc/ssh/ssh_host_ed25519_key
 sudo install -m644 -o root -g root /path/to/backup/ssh_host_ed25519_key.pub /etc/ssh/ssh_host_ed25519_key.pub
 
@@ -390,13 +488,9 @@ install -m600 -D /path/to/backup/age-key.txt ~/.config/sops/age/keys.txt
 
 # (Optional) Restore system fallback age key
 sudo install -m600 -D /path/to/backup/age-key.txt /var/lib/sops-nix/key.txt
-
-# Rebuild
-./rebuild.sh HOST_NAME switch
-./home-rebuild.sh takahisa@HOST_NAME switch
 ```
 
-Test that `nixos-rebuild` and `sops` work after restoration.
+Activate the profile you use as described in [Quick Start](#quick-start).
 
 ### Editing Secrets
 
@@ -438,10 +532,9 @@ Add user secrets in `modules/home-manager/common/default.nix`:
 }
 ```
 
-Verify after rebuild:
+After activating the profile you use, check the user secret service and links:
 
 ```bash
-./home-rebuild.sh takahisa@HOST_NAME switch
 ls -la ~/.config/sops-nix/secrets/
 systemctl --user status sops-nix.service
 ```
