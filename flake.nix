@@ -82,6 +82,7 @@
           ./modules/home-manager/geospatial
           ./modules/home-manager/graphics
           ./modules/home-manager/misc
+          ./modules/home-manager/mozc
           ./modules/home-manager/office
           ./modules/home-manager/security
           ./modules/home-manager/terminal

@@ -46,6 +46,10 @@ without `sudo`. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
 
 For an integrated NixOS profile, `rebuild.sh` is the only activation step.
 
+On `tw`, Home Manager applies the [Mozc keymap](modules/system/input/mozc_keymap.txt)
+on each activation and preserves the other settings in Mozc's `config1.db`.
+If Mozc is already running when the keymap changes, log out and back in to load it.
+
 ## Setup
 
 ### Shared MacBook Pro (chie-mac)
