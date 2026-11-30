@@ -351,7 +351,7 @@ If you saved it to `~/Downloads`, run this as your regular user. The command
 creates the destination directory and sets executable permissions.
 
 ```bash
-install -Dm755 "$HOME/Downloads/orca-linux.AppImage" \
+install -Dm755 "$HOME/Downloads/orca-linux.appimage" \
   "$HOME/Applications/orca/orca-linux.appimage"
 ```
 

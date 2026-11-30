@@ -173,9 +173,7 @@
         tw = nixpkgs.lib.nixosSystem {
           modules = [
             ./hosts/tw/configuration.nix
-            home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-            (mkHomeManager "tw")
           ];
         };
 
@@ -198,6 +196,7 @@
       homeConfigurations = {
         "takahisa@sx2" = mkHomeManagerConfiguration "sx2";
         "takahisa@msi" = mkHomeManagerConfiguration "msi";
+        "takahisa@tw" = mkHomeManagerConfiguration "tw";
         "takahisa@wsl" = mkHomeManagerConfiguration "wsl";
         "takahisa@chie-mac" = home-manager.lib.homeManagerConfiguration {
           pkgs = darwinPkgs;
