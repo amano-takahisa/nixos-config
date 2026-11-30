@@ -123,6 +123,9 @@
 
     # Application settings
     configFile = {
+      "kwinrc"."Wayland"."InputMethod" =
+        "/run/current-system/sw/share/applications/org.fcitx.Fcitx5.desktop";
+
       # Dolphin file manager
       "dolphinrc"."DetailsMode"."PreviewSize" = 16;
 

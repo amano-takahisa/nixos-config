@@ -297,10 +297,12 @@ Steps 1–3 apply when adding a native host without a checked-in configuration.
 
    Select Band B/G (2.4 GHz) for your Wi-Fi connection.
 
-5. **Japanese input (Fcitx 5 / Mozc on `msi` and `sx2`)**:
-   - System Settings > Virtual keyboard > select "Fcitx 5"
-     (see [Fcitx 5 on Wayland](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland#KDE_Plasma))
-   - System Settings > Input Method > Add Input Method > search and add Mozc
+5. **Japanese input (Fcitx 5 / Mozc on `msi`, `sx2`, and `tw`)**
+
+   NixOS installs Fcitx 5 and Mozc, and Home Manager selects Fcitx 5 as
+   Plasma's Wayland input method. After applying both profiles, log out and
+   back in. If your Fcitx profile does not already list Mozc, add it under
+   System Settings > Input Method > Add Input Method.
 
 6. **Caps Lock as Ctrl**:
 
