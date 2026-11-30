@@ -18,7 +18,7 @@ Multi-host NixOS and macOS user configuration managed with Nix flakes and home-m
 
 ### NixOS with integrated Home Manager
 
-On `msi`, `sx2`, `tw`, and `wsl`, `rebuild.sh` applies the NixOS configuration and
+On `msi`, `sx2`, and `wsl`, `rebuild.sh` applies the NixOS configuration and
 the Home Manager configuration for `takahisa` together. Use it when updating the
 integrated profile, including changes to user packages or dotfiles. The script
 uses `sudo` and defaults to `$HOSTNAME` and `switch`.
@@ -26,18 +26,21 @@ uses `sudo` and defaults to `$HOSTNAME` and `switch`.
 ```bash
 ./rebuild.sh msi switch
 ./rebuild.sh msi test   # Apply temporarily and keep the current boot default
-./rebuild.sh tw build  # Build without activating
 ```
+
+On `tw`, use `./rebuild.sh tw switch` for system changes and `home-rebuild.sh`
+for user packages and dotfiles.
 
 ### Standalone Home Manager
 
 `home-rebuild.sh` applies only the standalone Home Manager profile and runs
 without `sudo`. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
-`takahisa@sx2`, and `takahisa@wsl`. It defaults to `switch` and uses
+`takahisa@sx2`, `takahisa@tw`, and `takahisa@wsl`. It defaults to `switch` and uses
 `$USER@$HOSTNAME` on Linux or `$USER@chie-mac` on macOS.
 
 ```bash
 ./home-rebuild.sh takahisa@chie-mac switch
+./home-rebuild.sh takahisa@tw switch
 ./home-rebuild.sh takahisa@msi build  # Build the standalone profile without activating
 ```
 
@@ -232,12 +235,13 @@ or reinstalled, check the filesystem UUIDs and mount points against the new
    ```
 
 3. Restore the existing [user age key](#restore-after-reinstall) to
-   `~/.config/sops/age/keys.txt` before activating Home Manager. Apply the new
-   configuration temporarily from the same shell.
+   `~/.config/sops/age/keys.txt`. Install a root-owned copy for the system
+   sops-nix module, then test the NixOS configuration and activate Home Manager
+   from the same shell.
 
    ```bash
-   ./rebuild.sh tw test
-   systemctl status home-manager-takahisa.service --no-pager
+   sudo install -Dm600 -o root -g root "$HOME/.config/sops/age/keys.txt" /var/lib/sops-nix/key.txt
+   ./rebuild.sh tw test && ./home-rebuild.sh takahisa@tw switch
    ```
 
    If activation reports `Existing file` for `~/.config/user-dirs.dirs`, move
@@ -246,12 +250,8 @@ or reinstalled, check the filesystem UUIDs and mount points against the new
    ```bash
    backup_dir=$(mktemp -d "$HOME/.config/hm-backup.XXXXXX") &&
      mv -- "$HOME/.config/user-dirs.dirs" "$backup_dir/" &&
-     sudo systemctl restart home-manager-takahisa.service
-   systemctl status home-manager-takahisa.service --no-pager
+     ./home-rebuild.sh takahisa@tw switch
    ```
-
-   For other activation errors, inspect the log with
-   `sudo journalctl -b -u home-manager-takahisa.service -n 60 --no-pager`.
 
 4. After Home Manager activates successfully, check `nvim --version` in a new
    Konsole. To make the new configuration the boot default, run this from the
@@ -267,9 +267,20 @@ or reinstalled, check the filesystem UUIDs and mount points against the new
    ```bash
    hostname
    nvim --version
-   systemctl status home-manager-takahisa.service --no-pager
    systemctl --user status sops-nix.service --no-pager
    ```
+
+#### Migrate an existing `tw` installation
+
+Build the standalone profile first. Then switch the NixOS generation to remove
+the old `home-manager-takahisa.service` before activating the standalone profile.
+Run these commands as `takahisa` from the repository root.
+
+```bash
+./home-rebuild.sh takahisa@tw build &&
+  ./rebuild.sh tw switch &&
+  ./home-rebuild.sh takahisa@tw switch
+```
 
 #### Post-installation
 
@@ -330,6 +341,21 @@ Steps 1–3 apply when adding a native host without a checked-in configuration.
      | jq -r '.[].sshUrl' \
      | xargs -n1 ghq get --shallow
    ```
+
+#### Install Orca on Plasma (`msi`, `sx2`, and `tw`)
+
+Home Manager adds the Orca launcher. Download the Linux x64 AppImage
+(`orca-linux.AppImage`) from the [official Orca releases](https://github.com/stablyai/orca/releases/latest).
+
+If you saved it to `~/Downloads`, run this as your regular user. The command
+creates the destination directory and sets executable permissions.
+
+```bash
+install -Dm755 "$HOME/Downloads/orca-linux.AppImage" \
+  "$HOME/Applications/orca/orca-linux.appimage"
+```
+
+After activating Home Manager, launch **Orca** from the Plasma application menu.
 
 ## Package Management
 
@@ -477,8 +503,9 @@ and restore the user key.
 
 ### Restore after Reinstall
 
-On `tw`, restore the user age key before activating the integrated profile.
-Restore the system keys on hosts that use them to decrypt system secrets.
+On `tw`, restore the age key to both locations below. Standalone Home Manager
+uses the user copy, and NixOS uses the root-owned copy for system secrets.
+Restore SSH host keys on hosts that use them to decrypt system secrets.
 
 ```bash
 # Restore the SSH host key if this host uses it to decrypt system secrets
@@ -488,8 +515,8 @@ sudo install -m644 -o root -g root /path/to/backup/ssh_host_ed25519_key.pub /etc
 # Restore age user key
 install -m600 -D /path/to/backup/age-key.txt ~/.config/sops/age/keys.txt
 
-# (Optional) Restore system fallback age key
-sudo install -m600 -D /path/to/backup/age-key.txt /var/lib/sops-nix/key.txt
+# Restore the system age key on tw and other hosts that use this key
+sudo install -Dm600 -o root -g root /path/to/backup/age-key.txt /var/lib/sops-nix/key.txt
 ```
 
 Activate the profile you use as described in [Quick Start](#quick-start).
