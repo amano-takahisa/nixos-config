@@ -47,6 +47,8 @@
 
   users.users.takahisa.extraGroups = [ "networkmanager" ];
 
+  programs.kdeconnect.enable = true;
+
   environment.variables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
