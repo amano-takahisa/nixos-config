@@ -23,7 +23,13 @@
 
   services.xserver = {
     enable = true;
+    videoDrivers = [ "nvidia" ];
     xkb.layout = "us";
+  };
+  hardware.graphics.enable = true;
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = true;
   };
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
