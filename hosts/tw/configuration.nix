@@ -3,6 +3,7 @@
     ../../modules/system/common
     ../../modules/system/input/ime.nix
     ../../modules/system/services/geoclue2.nix
+    ../../modules/system/services/rustdesk.nix
     ./hardware-configuration.nix
   ];
 
@@ -20,6 +21,7 @@
 
   networking.hostName = "tw";
   networking.networkmanager.enable = true;
+  services.tailscale.enable = true;
 
   services.xserver = {
     enable = true;
