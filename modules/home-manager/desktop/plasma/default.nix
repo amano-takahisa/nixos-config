@@ -84,13 +84,7 @@
     #   };
     # };
 
-    # # Input settings
-    # input = {
-    #   keyboard = {
-    #     layouts = [ { layout = "us"; } ];
-    #     options = [ "caps:escape" ];
-    #   };
-    # };
+    input.keyboard.options = [ "ctrl:nocaps" ];
 
     # # Power management
     # powerdevil = {
