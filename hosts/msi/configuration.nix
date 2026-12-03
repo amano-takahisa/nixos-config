@@ -9,7 +9,6 @@
     ../../modules/system/services/kind.nix
     ../../modules/system/services/openvpn.nix
     ../../modules/system/services/podman.nix
-    ../../modules/system/services/rustdesk.nix
     ../../modules/system/services/scanservjs.nix
     ../../modules/system/services/waydroid.nix
     ./hardware-configuration.nix
@@ -105,6 +104,7 @@
     cudatoolkit
     kdePackages.partitionmanager
     kdePackages.plasma-browser-integration
+    remmina
   ];
 
   # Slack depends on electron-39 which is EOL; allow until nixpkgs updates it

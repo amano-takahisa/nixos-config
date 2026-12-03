@@ -274,6 +274,18 @@ or reinstalled, check the filesystem UUIDs and mount points against the new
    systemctl --user status sops-nix.service --no-pager
    ```
 
+#### Connect from `msi` to `tw` with RDP
+
+The `msi` system configuration installs Remmina as the RDP client. Plasma 6
+includes the KRDP server, and the `tw` configuration allows incoming RDP
+connections on TCP port 3389 over Tailscale.
+
+After applying the system configuration, log in to Plasma Wayland on `tw`.
+Open **System Settings → Security & Privacy → Remote Desktop**, configure
+the RDP credentials, and enable the server. In Remmina on `msi`, select **RDP**
+and connect to the Tailscale address of `tw` on port 3389. Keep the Plasma
+session logged in while using KRDP. See the [KRDP documentation](https://github.com/KDE/krdp#getting-started).
+
 #### Migrate an existing `tw` installation
 
 Build the standalone profile first. Then switch the NixOS generation to remove

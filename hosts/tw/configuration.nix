@@ -3,7 +3,6 @@
     ../../modules/system/common
     ../../modules/system/input/ime.nix
     ../../modules/system/services/geoclue2.nix
-    ../../modules/system/services/rustdesk.nix
     ./hardware-configuration.nix
   ];
 
@@ -25,6 +24,8 @@
     enable = true;
     extraSetFlags = [ "--ssh" ];
   };
+  # KRDP is included with Plasma 6. Allow RDP connections over Tailscale.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 3389 ];
 
   services.xserver = {
     enable = true;
