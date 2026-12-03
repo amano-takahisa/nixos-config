@@ -21,7 +21,10 @@
 
   networking.hostName = "tw";
   networking.networkmanager.enable = true;
-  services.tailscale.enable = true;
+  services.tailscale = {
+    enable = true;
+    extraSetFlags = [ "--ssh" ];
+  };
 
   services.xserver = {
     enable = true;
