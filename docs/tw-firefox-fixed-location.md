@@ -9,11 +9,11 @@ per-site location permissions were left as configured.
 The file is readable and writable only by its owner (mode `0600`) and sets
 three Firefox preferences.
 
-| Preference | Local value |
-| --- | --- |
-| `geo.provider.use_geoclue` | `false` |
-| `widget.use-xdg-desktop-portal.location` | `0` |
-| `geo.provider.network.url` | A `data:application/json;base64,` URL containing the fixed location |
+| Preference                               | Local value                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------- |
+| `geo.provider.use_geoclue`               | `false`                                                             |
+| `widget.use-xdg-desktop-portal.location` | `0`                                                                 |
+| `geo.provider.network.url`               | A `data:application/json;base64,` URL containing the fixed location |
 
 The URL encodes latitude and longitude as `location.lat` and `location.lng`,
 with a top-level `accuracy` of 25 meters. The accuracy is a configured radius.
