@@ -20,6 +20,7 @@
 
   networking.hostName = "tw";
   networking.networkmanager.enable = true;
+  networking.interfaces.enp5s0.wakeOnLan.enable = true;
   services.tailscale = {
     enable = true;
     extraSetFlags = [ "--ssh" ];
@@ -38,7 +39,20 @@
     open = true;
   };
   services.displayManager.sddm.enable = true;
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "takahisa";
+  };
+  services.displayManager.defaultSession = "plasma";
   services.desktopManager.plasma6.enable = true;
+
+  environment.etc."xdg/autostart/lock-plasma-session.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Lock Plasma Session
+    OnlyShowIn=KDE;
+    Exec=/run/current-system/sw/bin/loginctl lock-session auto
+  '';
 
   services.printing.enable = true;
 
