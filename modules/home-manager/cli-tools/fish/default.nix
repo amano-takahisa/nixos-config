@@ -42,6 +42,9 @@
       set -g fish_prompt_pwd_full_dirs 3
       # Match tmux's host accent, including after reattaching a session.
       set -g fish_color_host '${if pkgs.stdenv.hostPlatform.isDarwin then "ffb454" else "82aaff"}'
+      if test (prompt_hostname) = tw
+        set -g fish_color_host '9ece6a'
+      end
       set -g fish_color_host_remote $fish_color_host
       ${if pkgs.stdenv.hostPlatform.isDarwin then ''
         set -g fish_prompt_host_label 'chie-mac'
