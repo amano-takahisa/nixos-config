@@ -105,6 +105,7 @@
     kdePackages.partitionmanager
     kdePackages.plasma-browser-integration
     remmina
+    wakeonlan
   ];
 
   # Slack depends on electron-39 which is EOL; allow until nixpkgs updates it
