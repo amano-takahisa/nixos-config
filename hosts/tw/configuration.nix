@@ -2,6 +2,7 @@
   imports = [
     ../../modules/system/common
     ../../modules/system/input/ime.nix
+    ../../modules/system/ui/plasma.nix
     ../../modules/system/services/geoclue2.nix
     ./hardware-configuration.nix
   ];
@@ -25,8 +26,9 @@
     enable = true;
     extraSetFlags = [ "--ssh" ];
   };
-  # KRDP is included with Plasma 6. Allow RDP connections over Tailscale.
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 3389 ];
+  # Allow SSH and KRDP connections over Tailscale only.
+  services.openssh.openFirewall = false;
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 3389 ];
 
   services.xserver = {
     enable = true;
@@ -38,13 +40,11 @@
     modesetting.enable = true;
     open = true;
   };
-  services.displayManager.sddm.enable = true;
   services.displayManager.autoLogin = {
     enable = true;
     user = "takahisa";
   };
   services.displayManager.defaultSession = "plasma";
-  services.desktopManager.plasma6.enable = true;
 
   environment.etc."xdg/autostart/lock-plasma-session.desktop".text = ''
     [Desktop Entry]

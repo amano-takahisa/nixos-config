@@ -5,6 +5,7 @@
   imports = [
     ../../modules/system/common
     ../../modules/system/input/ime.nix
+    ../../modules/system/ui/plasma.nix
     ../../modules/system/services/geoclue2.nix
     ../../modules/system/services/kind.nix
     ../../modules/system/services/openvpn.nix
@@ -23,10 +24,6 @@
   networking.networkmanager.enable = true;
 
   services.xserver.enable = false;
-
-  # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
 
   xdg.portal = {
     enable = true;
@@ -83,7 +80,7 @@
 
   # Host-specific user groups for keyboard firmware config
   services.udev.packages = [ pkgs.qmk-udev-rules ];
-  users.users.takahisa.extraGroups = [ "networkmanager" "uucp" "wheel" ];
+  users.users.takahisa.extraGroups = [ "networkmanager" "uucp" ];
 
   programs.kdeconnect.enable = true;
 
@@ -94,11 +91,12 @@
   };
 
   # Tailscale: reach this host from the phone (tailnet) without port forwarding.
-  # `openFirewall` (default true) puts tailscale0 in the firewall's trusted
-  # interfaces, so sshd (22) and mosh (60000-61000) are reachable over the tailnet.
   # Run `sudo tailscale up --ssh` once to join; --ssh enables Tailscale SSH
   # (tailnet identity auth, no authorized_keys needed on the phone).
   services.tailscale.enable = true;
+
+  # Enable Ozone/Wayland support for Electron apps like Slack and Discord.
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   environment.systemPackages = with pkgs; [
     cudatoolkit
@@ -107,15 +105,6 @@
     remmina
     wakeonlan
   ];
-
-  # Slack depends on electron-39 which is EOL; allow until nixpkgs updates it
-  nixpkgs.config.permittedInsecurePackages = [
-    "electron-39.8.10"
-  ];
-
-  # This settings enables Ozone/Wayland support for Electron apps like
-  # Slack and Discord.
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   # This option defines the first version of NixOS you have installed on this particular machine,
   # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.

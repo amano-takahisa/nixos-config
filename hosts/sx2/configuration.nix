@@ -5,6 +5,7 @@
   imports = [
     ../../modules/system/common
     ../../modules/system/input/ime.nix
+    ../../modules/system/ui/plasma.nix
     ./hardware-configuration.nix
   ];
 
@@ -17,10 +18,6 @@
   networking.networkmanager.enable = true;
 
   services.xserver.enable = false;
-
-  # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
@@ -35,10 +32,9 @@
   };
 
   # Host-specific user groups
-  users.users.takahisa.extraGroups = [ "networkmanager" "uucp" "wheel" ];
+  users.users.takahisa.extraGroups = [ "networkmanager" "uucp" ];
 
-  # This settings enables Ozone/Wayland support for Electron apps like
-  # Slack and Discord.
+  # Enable Ozone/Wayland support for Electron apps like Slack and Discord.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   # This option defines the first version of NixOS you have installed on this particular machine,

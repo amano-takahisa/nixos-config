@@ -11,7 +11,7 @@
     experimental-features = [ "nix-command" "flakes" ];
 
     # Trusted users for nix daemon
-    trusted-users = [ "root" "takahisa" ];
+    trusted-users = [ "root" ];
 
     # Binary cache substituters
     # These pre-built binary caches significantly reduce rebuild times

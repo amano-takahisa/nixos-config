@@ -32,9 +32,6 @@
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
-        config.permittedInsecurePackages = [
-          "electron-39.8.10"
-        ];
       };
       darwinSystem = "aarch64-darwin";
       darwinPkgs = import nixpkgs {
@@ -148,9 +145,6 @@
         # sx2: Desktop without graphics tools
         sx2 = nixpkgs.lib.nixosSystem {
           modules = [
-            {
-              nixpkgs.hostPlatform = system;
-            }
             ./hosts/sx2/configuration.nix
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
@@ -161,9 +155,6 @@
         # msi: Full-featured desktop
         msi = nixpkgs.lib.nixosSystem {
           modules = [
-            {
-              nixpkgs.hostPlatform = system;
-            }
             ./hosts/msi/configuration.nix
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
@@ -181,9 +172,6 @@
         # wsl: Terminal-focused WSL environment
         wsl = nixpkgs.lib.nixosSystem {
           modules = [
-            {
-              nixpkgs.hostPlatform = system;
-            }
             nixos-wsl.nixosModules.wsl
             ./hosts/wsl/configuration.nix
             home-manager.nixosModules.home-manager
