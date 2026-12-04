@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 let
+  linuxColor = default: tw: "#{?#{==:#{host_short},tw},${tw},${default}}";
+
   # Keep host identification visible while full-screen applications are running.
   theme =
     if pkgs.stdenv.hostPlatform.isDarwin then {
@@ -9,9 +11,9 @@ let
       accent = "#ffb454";
       label = "chie-mac";
     } else {
-      background = "#182a3a";
-      border = "#365b7a";
-      accent = "#82aaff";
+      background = linuxColor "#182a3a" "#202e19";
+      border = linuxColor "#365b7a" "#496539";
+      accent = linuxColor "#82aaff" "#9ece6a";
       label = "#h";
     };
 in
@@ -61,8 +63,8 @@ in
       # bind-key -n M-Down select-pane -D
 
       # Change pane border colors
-      set-option -g pane-border-style "fg=${theme.border}"
-      set-option -g pane-active-border-style "fg=${theme.accent}"
+      set-option -gF pane-border-style "fg=${theme.border}"
+      set-option -gF pane-active-border-style "fg=${theme.accent}"
 
       # Keep showing window numbe when <prefix> q
       bind-key -T prefix e display-panes -d 0
@@ -81,13 +83,13 @@ in
       #################
       # Set status bar position
       set-option -g renumber-windows on
-      set-option -g status-bg "${theme.background}"
-      set-option -g status-fg "${theme.accent}"
+      set-option -gF status-bg "${theme.background}"
+      set-option -gF status-fg "${theme.accent}"
       set-option -g status-left-length 40
       set-option -g status-left "#[bold] ${theme.label} #[nobold]#S "
       set-option -g status-justify centre
       set-option -g status-position top
-      set-window-option -g window-status-current-style "bg=${theme.accent},fg=${theme.background},bold"
+      set-window-option -gF window-status-current-style "bg=${theme.accent},fg=${theme.background},bold"
 
       #################
       # Mouse

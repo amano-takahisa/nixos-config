@@ -433,11 +433,11 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1796157305,
-        "narHash": "sha256-OPKqv9TL2IQm5jS0V5ybJ2/t9TS4JG6wa6wi9x6Ryxk=",
+        "lastModified": 1796364200,
+        "narHash": "sha256-2aNnbVCVdPFjlQNvfvhC/4mFncHBVyvk5tfl3cgYMFE=",
         "owner": "amano-takahisa",
         "repo": "nixvim-config",
-        "rev": "d1d4182c55fe16abf7abd0c2d60224f587fdd27f",
+        "rev": "00fb894617ab605bf290b679bc0d6c69aad1660b",
         "type": "github"
       },
       "original": {
