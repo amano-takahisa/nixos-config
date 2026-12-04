@@ -1,16 +1,13 @@
-# WSL hardware configuration - Minimal setup for WSL environment
-{ config, lib, pkgs, modulesPath, ... }:
+# WSL hardware configuration - Minimal setup for the WSL environment
+{ lib, ... }:
 
 {
   imports = [ ];
 
-  # WSL doesn't use traditional bootloaders
+  # WSL does not use a traditional bootloader.
   boot.isContainer = true;
 
-  # No hardware-specific configurations needed for WSL
-  # WSL handles hardware abstraction
-
-  # Network configuration is handled by WSL host
+  # Networking is managed by the WSL host.
   networking.dhcpcd.enable = false;
   networking.useHostResolvConf = lib.mkDefault true;
 

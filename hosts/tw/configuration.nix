@@ -1,50 +1,27 @@
+# TW host configuration - Desktop with NVIDIA GPU and Windows dual boot
+{ ... }:
+
 {
   imports = [
     ../../modules/system/common
     ../../modules/system/input/ime.nix
-    ../../modules/system/ui/plasma.nix
     ../../modules/system/services/geoclue2.nix
+    ../../modules/system/ui/plasma.nix
     ./hardware-configuration.nix
   ];
 
+  # Boot loader (systemd-boot) with a Windows entry.
+  boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.systemd-boot = {
-    enable = true;
     edk2-uefi-shell.enable = true;
+    enable = true;
     windows."windows" = {
-      title = "Windows 11";
       efiDeviceHandle = "HD0b";
       sortKey = "y_windows";
+      title = "Windows 11";
     };
   };
-  boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 5;
-
-  networking.hostName = "tw";
-  networking.networkmanager.enable = true;
-  networking.interfaces.enp5s0.wakeOnLan.enable = true;
-  services.tailscale = {
-    enable = true;
-    extraSetFlags = [ "--ssh" ];
-  };
-  # Allow SSH and KRDP connections over Tailscale only.
-  services.openssh.openFirewall = false;
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 3389 ];
-
-  services.xserver = {
-    enable = true;
-    videoDrivers = [ "nvidia" ];
-    xkb.layout = "us";
-  };
-  hardware.graphics.enable = true;
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = true;
-  };
-  services.displayManager.autoLogin = {
-    enable = true;
-    user = "takahisa";
-  };
-  services.displayManager.defaultSession = "plasma";
 
   environment.etc."xdg/autostart/lock-plasma-session.desktop".text = ''
     [Desktop Entry]
@@ -54,28 +31,78 @@
     Exec=/run/current-system/sw/bin/loginctl lock-session auto
   '';
 
-  services.printing.enable = true;
-
-  services.pulseaudio.enable = false;
-  security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
-
-  users.users.takahisa.extraGroups = [ "networkmanager" ];
-
-  programs.kdeconnect.enable = true;
-
   environment.variables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
   };
 
-  programs.firefox.enable = true;
+  # NVIDIA GPU.
+  hardware.graphics.enable = true;
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = true;
+  };
 
-  # Keep the version used for the initial installation.
-  system.stateVersion = "26.05";
+  # Allow SSH and KRDP connections over Tailscale only.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 3389 6768 ];
+  networking.hostName = "tw";
+  networking.interfaces.enp5s0.wakeOnLan.enable = true;
+  networking.networkmanager.enable = true;
+
+  programs.firefox.enable = true;
+  programs.kdeconnect.enable = true;
+
+  security.rtkit.enable = true;
+
+  services.displayManager = {
+    autoLogin = {
+      enable = true;
+      user = "takahisa";
+    };
+    defaultSession = "plasma";
+  };
+
+  services.openssh.openFirewall = false;
+
+  services.pipewire = {
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    enable = true;
+    pulse.enable = true;
+  };
+
+  services.printing.enable = true;
+  services.pulseaudio.enable = false;
+
+  services.tailscale = {
+    enable = true;
+    extraSetFlags = [ "--ssh" ];
+  };
+
+  services.xserver = {
+    enable = true;
+    videoDrivers = [ "nvidia" ];
+    xkb.layout = "us";
+  };
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "26.05"; # Did you read the comment?
+
+  users.users.takahisa.extraGroups = [ "networkmanager" ];
 }
