@@ -3,8 +3,27 @@
 # - Binary cache substituters for faster rebuilds
 # - Build optimization settings for parallelization
 # - Flakes and experimental features
-{ config, pkgs, ... }:
+{ config, ... }:
 
+let
+  # `max-jobs` only accepts an integer or "auto" (all logical cores); nix.conf
+  # cannot express "half of the cores". Pure flake evaluation also cannot read
+  # the host's CPU count, so declare the logical cores per host and halve them.
+  logicalCores = {
+    sx2 = 4; # old Intel laptop (2C/4T)
+    msi = 8; # conservative; kept at 4 jobs, which already avoids OOM
+    tw = 16;
+    wsl = 4; # conservative; kept at 2 jobs, which already avoids OOM
+  };
+  hostCores = logicalCores.${config.networking.hostName} or 4;
+  # Limit parallelism within each build as well as the number of builds.
+  buildCores = {
+    sx2 = 2;
+    msi = 4;
+    tw = 2;
+    wsl = 2;
+  };
+in
 {
   nix.settings = {
     # Enable flakes and new nix command
@@ -29,8 +48,8 @@
     ];
 
     # Build optimization settings
-    max-jobs = "auto"; # Automatically determine based on CPU cores (typically cores - 1)
-    cores = 0; # Use all available cores per build job
+    max-jobs = builtins.div hostCores 2; # Half the host's logical cores
+    cores = buildCores.${config.networking.hostName} or 1;
 
     # Network optimization
     http-connections = 128; # Enable parallel downloads from multiple caches

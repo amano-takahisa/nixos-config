@@ -10,22 +10,16 @@ set -e
 HOST=${1:-$HOSTNAME}
 OPERATION=${2:-switch}
 
-echo "Run: sudo nixos-rebuild $OPERATION --flake .#$HOST --impure"
-
 export NIXPKGS_ALLOW_UNFREE=1
 
-# to resolve memory issues during build wsl
-# if hostname is 'wsl', limit the number of parallel jobs
-if [ "$HOST" == "wsl" ]; then
-  export NIX_MAX_JOBS=2
-  export NIX_BUILD_CORES=2
-  export CARGO_BUILD_JOBS=2
-elif [ "$HOST" == "msi" ]; then
-  export NIX_MAX_JOBS=4
-  export NIX_BUILD_CORES=4
-  export CARGO_BUILD_JOBS=4
-fi
+# Use the target generation's limits before its nix.conf is active.
+BUILD_LIMITS=$(nix eval --impure --raw --no-write-lock-file \
+  ".#nixosConfigurations.$HOST.config.nix.settings" \
+  --apply 'settings: "${toString settings.max-jobs} ${toString settings.cores}"')
+read -r MAX_JOBS BUILD_CORES <<<"$BUILD_LIMITS"
 
-sudo -E nixos-rebuild "$OPERATION" --flake .#"$HOST" --impure
+echo "Run: sudo -E nixos-rebuild $OPERATION --flake .#$HOST --impure --max-jobs $MAX_JOBS --cores $BUILD_CORES"
+sudo -E nixos-rebuild "$OPERATION" --flake .#"$HOST" --impure \
+  --max-jobs "$MAX_JOBS" --cores "$BUILD_CORES"
 
 echo "Build complete!"
