@@ -16,25 +16,20 @@ Multi-host NixOS and macOS user configuration managed with Nix flakes and home-m
 
 ## Quick Start
 
-### NixOS with integrated Home Manager
+### NixOS system configuration
 
-On `msi`, `sx2`, and `wsl`, `rebuild.sh` applies the NixOS configuration and
-the Home Manager configuration for `takahisa` together. Use it when updating the
-integrated profile, including changes to user packages or dotfiles. The script
-uses `sudo` and defaults to `$HOSTNAME` and `switch`.
+Use `rebuild.sh` for system changes on `msi`, `sx2`, `tw`, and `wsl`.
+The script uses `sudo` and defaults to `$HOSTNAME` and `switch`.
 
 ```bash
 ./rebuild.sh msi switch
 ./rebuild.sh msi test   # Apply temporarily and keep the current boot default
 ```
 
-On `tw`, use `./rebuild.sh tw switch` for system changes and `home-rebuild.sh`
-for user packages and dotfiles.
-
 ### Standalone Home Manager
 
-`home-rebuild.sh` applies only the standalone Home Manager profile and runs
-without `sudo`. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
+Use `home-rebuild.sh` without `sudo` to apply user packages and dotfiles on all
+hosts. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
 `takahisa@sx2`, `takahisa@tw`, and `takahisa@wsl`. It defaults to `switch` and uses
 `$USER@$HOSTNAME` on Linux or `$USER@chie-mac` on macOS.
 
@@ -44,11 +39,25 @@ without `sudo`. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
 ./home-rebuild.sh takahisa@msi build  # Build the standalone profile without activating
 ```
 
-For an integrated NixOS profile, `rebuild.sh` is the only activation step.
-
 On `tw`, Home Manager applies the [Mozc keymap](modules/system/input/mozc_keymap.txt)
 on each activation and preserves the other settings in Mozc's `config1.db`.
 If Mozc is already running when the keymap changes, log out and back in to load it.
+
+### Migrate from integrated Home Manager
+
+On any NixOS host still configured with `home-manager-takahisa.service`, build the
+standalone profile first. Switch the NixOS generation to remove the service,
+then activate the standalone profile. Run these commands as `takahisa` from the
+repository root, substituting your host for `msi`.
+
+```bash
+./home-rebuild.sh takahisa@msi build &&
+  ./rebuild.sh msi switch &&
+  ./home-rebuild.sh takahisa@msi switch
+```
+
+Restore the user age key at `~/.config/sops/age/keys.txt` before activating
+Home Manager if the key is missing.
 
 ## Setup
 
@@ -188,10 +197,16 @@ nix-shell -p git
 After re-login, restore `~/.ssh` from backup and clone properly:
 
 ```bash
-ghq get git@github.com:amano-takahisa/nixos-config.git
+nix-shell -p git ghq --run 'ghq get git@github.com:amano-takahisa/nixos-config.git'
 ```
 
-Then rebuild again from the cloned repository.
+From the cloned repository, rebuild NixOS and apply the user profile.
+Restore the user age key as described in [Restore after Reinstall](#restore-after-reinstall).
+
+```bash
+./rebuild.sh wsl switch &&
+  ./home-rebuild.sh takahisa@wsl switch
+```
 
 ### Native NixOS
 
@@ -286,18 +301,6 @@ the RDP credentials, and enable the server. In Remmina on `msi`, select **RDP**
 and connect to the Tailscale address of `tw` on port 3389. Keep the Plasma
 session logged in while using KRDP. See the [KRDP documentation](https://github.com/KDE/krdp#getting-started).
 
-#### Migrate an existing `tw` installation
-
-Build the standalone profile first. Then switch the NixOS generation to remove
-the old `home-manager-takahisa.service` before activating the standalone profile.
-Run these commands as `takahisa` from the repository root.
-
-```bash
-./home-rebuild.sh takahisa@tw build &&
-  ./rebuild.sh tw switch &&
-  ./home-rebuild.sh takahisa@tw switch
-```
-
 #### Post-installation
 
 Steps 1–3 apply when adding a native host without a checked-in configuration.
@@ -310,10 +313,12 @@ Steps 1–3 apply when adding a native host without a checked-in configuration.
 
 2. Update timezone/locale in `hosts/HOST_NAME/configuration.nix`.
 
-3. Build and switch:
+3. Configure the user age key as described in [Secret Management](#secret-management-sops-nix),
+   then apply the system and user profiles:
 
    ```bash
-   ./rebuild.sh HOST_NAME switch
+   ./rebuild.sh HOST_NAME switch &&
+     ./home-rebuild.sh takahisa@HOST_NAME switch
    ```
 
 4. **Disable 5 GHz Wi-Fi** (if authentication fails repeatedly):
@@ -436,9 +441,9 @@ also just go stale between nixpkgs releases). Verify with a real build using the
    new commit SHA and set `version` to that commit's date), and temporarily
    set `hash = pkgs.lib.fakeHash;` (also `vendorHash = pkgs.lib.fakeHash;` for
    `buildGoModule` packages like `gwq`).
-2. Build the affected configuration. Use `./rebuild.sh HOST_NAME build` for an
-   integrated NixOS profile, including Home Manager packages such as `gwq`.
-   For a standalone profile, use `./home-rebuild.sh takahisa@HOST_NAME build`.
+2. Build the affected configuration. Use `./rebuild.sh HOST_NAME build` for
+   NixOS packages and `./home-rebuild.sh takahisa@HOST_NAME build` for Home Manager
+   packages such as `gwq`.
 
    Or test the derivation in isolation, e.g. for `gwq`:
 
@@ -519,9 +524,10 @@ and restore the user key.
 
 ### Restore after Reinstall
 
-On `tw`, restore the age key to both locations below. Standalone Home Manager
-uses the user copy, and NixOS uses the root-owned copy for system secrets.
-Restore SSH host keys on hosts that use them to decrypt system secrets.
+On NixOS, restore the user age key for standalone Home Manager. On `tw` and
+other hosts that use the root-owned age key for system secrets, restore that
+copy as well. Restore SSH host keys on hosts that use them to decrypt system
+secrets.
 
 ```bash
 # Restore the SSH host key if this host uses it to decrypt system secrets
@@ -535,7 +541,7 @@ install -m600 -D /path/to/backup/age-key.txt ~/.config/sops/age/keys.txt
 sudo install -Dm600 -o root -g root /path/to/backup/age-key.txt /var/lib/sops-nix/key.txt
 ```
 
-Activate the profile you use as described in [Quick Start](#quick-start).
+Apply the NixOS system and Home Manager profiles as described in [Quick Start](#quick-start).
 
 ### Editing Secrets
 

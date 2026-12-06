@@ -112,16 +112,6 @@
           { home.stateVersion = "25.05"; }
         ];
 
-      # Helper function to create NixOS home-manager integration
-      mkHomeManager = hostName: {
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-        home-manager.extraSpecialArgs = hmExtraSpecialArgs;
-        home-manager.users.takahisa = {
-          imports = hmCommonModules hostName;
-        };
-      };
-
       # Helper function to create standalone home-manager configuration
       mkHomeManagerConfiguration =
         hostName:
@@ -160,9 +150,7 @@
         sx2 = nixpkgs.lib.nixosSystem {
           modules = [
             ./hosts/sx2/configuration.nix
-            home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-            (mkHomeManager "sx2")
           ];
         };
 
@@ -170,9 +158,7 @@
         msi = nixpkgs.lib.nixosSystem {
           modules = [
             ./hosts/msi/configuration.nix
-            home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-            (mkHomeManager "msi")
           ];
         };
 
@@ -188,9 +174,7 @@
           modules = [
             nixos-wsl.nixosModules.wsl
             ./hosts/wsl/configuration.nix
-            home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-            (mkHomeManager "wsl")
           ];
         };
       };
