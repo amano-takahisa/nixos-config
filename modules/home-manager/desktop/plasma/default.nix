@@ -117,6 +117,9 @@
 
     # Application settings
     configFile = {
+      # KWallet is unused; disable its daemon so it never prompts for a wallet.
+      "kwalletrc"."Wallet"."Enabled" = false;
+
       "kwinrc"."Wayland"."InputMethod" =
         "/run/current-system/sw/share/applications/org.fcitx.Fcitx5.desktop";
 
