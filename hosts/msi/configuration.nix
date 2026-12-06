@@ -1,6 +1,17 @@
 # MSI host configuration - Full-featured desktop environment
 { config, pkgs, ... }:
 
+let
+  nas = "192.168.1.225";
+  nfsOptions = [
+    "_netdev"
+    "nofail"
+    "noauto"
+    "x-systemd.automount"
+    "x-systemd.idle-timeout=600"
+    "x-systemd.mount-timeout=10s"
+  ];
+in
 {
   imports = [
     ../../modules/system/common
@@ -31,6 +42,18 @@
     remmina
     wakeonlan
   ];
+
+  fileSystems."/mnt/nas/public" = {
+    device = "${nas}:/volume1/Public";
+    fsType = "nfs";
+    options = nfsOptions;
+  };
+
+  fileSystems."/mnt/nas/share" = {
+    device = "${nas}:/volume1/share";
+    fsType = "nfs";
+    options = nfsOptions;
+  };
 
   # Bluetooth.
   hardware.bluetooth = {
