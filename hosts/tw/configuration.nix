@@ -31,7 +31,17 @@
     Exec=/run/current-system/sw/bin/loginctl lock-session auto
   '';
 
-  environment.systemPackages = [ pkgs.ollama-cuda ];
+  # Ollama server for Open WebUI. Runs as a systemd service from boot.
+  services.ollama = {
+    enable = true;
+    group = "ollama";
+    host = "127.0.0.1";
+    package = pkgs.ollama-cuda;
+    port = 11435;
+    user = "ollama";
+  };
+
+  systemd.services.ollama.serviceConfig.Restart = "always";
 
   environment.variables = {
     EDITOR = "nvim";
@@ -111,4 +121,6 @@
   system.stateVersion = "26.05"; # Did you read the comment?
 
   users.users.takahisa.extraGroups = [ "networkmanager" ];
+  # Start user services (rootless Docker, open-webui) at boot, before login.
+  users.users.takahisa.linger = true;
 }
