@@ -128,11 +128,24 @@
         modules = hmCommonModules hostName;
       };
 
+      formatterPackages =
+        pkgs: with pkgs; [
+          nixfmt
+          prettier
+          ruff
+          shfmt
+          treefmt
+        ];
     in
     {
       # Formatter for `nix fmt` - uses treefmt.toml in project root
-      formatter.${system} = pkgs.treefmt;
-      formatter.${darwinSystem} = darwinPkgs.treefmt;
+      formatter = lib.mapAttrs (
+        _: pkgs:
+        pkgs.writeShellScriptBin "treefmt" ''
+          export PATH="${lib.makeBinPath (formatterPackages pkgs)}:$PATH"
+          exec ${lib.getExe pkgs.treefmt} "$@"
+        ''
+      ) supportedPkgs;
 
       # Use the same pinned Home Manager for evaluation and activation.
       packages = lib.mapAttrs
@@ -197,24 +210,16 @@
         };
       };
 
-      devShells = lib.mapAttrs
-        (_: pkgs: {
-          default = pkgs.mkShell {
-            packages = with pkgs; [
-              # pre-commit and formatters
-              nixpkgs-fmt
-              prettier
+      devShells = lib.mapAttrs (_: pkgs: {
+        default = pkgs.mkShell {
+          packages =
+            formatterPackages pkgs
+            ++ (with pkgs; [
               pre-commit
-              ruff
-              shfmt
               sops
-              treefmt
-
-              # Nix LSP
               nixd
-            ];
-          };
-        })
-        supportedPkgs;
+            ]);
+        };
+      }) supportedPkgs;
     };
 }

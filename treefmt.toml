@@ -1,9 +1,9 @@
 # treefmt configuration file
 # This file is used by the treefmt CLI, conform.nvim in editors, and pre-commit hooks
-# treefmt.nix is separately used for `nix fmt` command
+# nix fmt uses this configuration through the formatter defined in flake.nix
 
-[formatter.nixpkgs-fmt]
-command = "nixpkgs-fmt"
+[formatter.nixfmt]
+command = "nixfmt"
 includes = ["*.nix"]
 excludes = ["tools/node2nix/*"]
 
