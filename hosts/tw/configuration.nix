@@ -1,5 +1,5 @@
 # TW host configuration - Desktop with NVIDIA GPU and Windows dual boot
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -30,6 +30,8 @@
     OnlyShowIn=KDE;
     Exec=/run/current-system/sw/bin/loginctl lock-session auto
   '';
+
+  environment.systemPackages = [ pkgs.ollama-cuda ];
 
   environment.variables = {
     EDITOR = "nvim";
