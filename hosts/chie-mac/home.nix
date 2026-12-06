@@ -28,7 +28,13 @@
     homeDirectory = "/Users/takahisa";
     stateVersion = "26.05";
     sessionPath = [ "${config.home.homeDirectory}/.nix-profile/bin" ];
-    packages = with pkgs; [ curl jq gnumake gnused coreutils ];
+    packages = with pkgs; [
+      curl
+      jq
+      gnumake
+      gnused
+      coreutils
+    ];
   };
   programs.home-manager.enable = true;
   xdg.enable = true;

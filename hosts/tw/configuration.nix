@@ -44,7 +44,11 @@
   };
 
   # Allow SSH and KRDP connections over Tailscale only.
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 3389 6768 ];
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
+    22
+    3389
+    6768
+  ];
   networking.hostName = "tw";
   networking.interfaces.enp5s0.wakeOnLan.enable = true;
   networking.networkmanager.enable = true;

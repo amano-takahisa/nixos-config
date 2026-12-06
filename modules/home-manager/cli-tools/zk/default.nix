@@ -9,8 +9,9 @@ let
   zkNotebooksExists = builtins.pathExists zkNotebooksPath;
 in
 {
-  warnings = lib.optional (!zkNotebooksExists)
-    "zk_notebooks not found. Please run: ghq get git@github.com:amano-takahisa/zk_notebooks.git";
+  warnings = lib.optional (
+    !zkNotebooksExists
+  ) "zk_notebooks not found. Please run: ghq get git@github.com:amano-takahisa/zk_notebooks.git";
 
   programs.zk = lib.mkIf zkNotebooksExists {
     enable = true;

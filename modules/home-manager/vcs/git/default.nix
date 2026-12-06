@@ -28,21 +28,45 @@
         st = "status --short --branch";
         wt = "!f() { if [ -z \"$1\" ]; then echo \"Create a new branch as a worktree.\nUsage:\n  $ git wt <new-branch-name>\"; return 1; fi; ROOT=\"$(git rev-parse --show-toplevel)\"; WORKTREE_PATH=\"$(dirname \"$ROOT\")/$(basename \"$ROOT\")=$1\"; git worktree add --quiet \"$WORKTREE_PATH\" -b \"$1\" && echo \"$WORKTREE_PATH\"; }; f";
       };
-      commit = { verbose = "true"; };
-      fetch = { prune = "true"; };
-      grep = { linenumber = "true"; };
-      init = { defaultBranch = "main"; };
-      log = { date = "iso-local"; };
-      merge = { commit = "false"; };
-      pull = { rebase = "true"; };
-      rebase = { autoStash = "true"; };
+      commit = {
+        verbose = "true";
+      };
+      fetch = {
+        prune = "true";
+      };
+      grep = {
+        linenumber = "true";
+      };
+      init = {
+        defaultBranch = "main";
+      };
+      log = {
+        date = "iso-local";
+      };
+      merge = {
+        commit = "false";
+      };
+      pull = {
+        rebase = "true";
+      };
+      rebase = {
+        autoStash = "true";
+      };
 
       ghq = {
         root = "~/ghq/personal";
-        "https://github.com/eodcgmbh" = { root = "~/ghq/work"; };
-        "ssh://github.com/eodcgmbh" = { root = "~/ghq/work"; };
-        "https://git.eodc.eu" = { root = "~/ghq/work"; };
-        "ssh://git.eodc.eu" = { root = "~/ghq/work"; };
+        "https://github.com/eodcgmbh" = {
+          root = "~/ghq/work";
+        };
+        "ssh://github.com/eodcgmbh" = {
+          root = "~/ghq/work";
+        };
+        "https://git.eodc.eu" = {
+          root = "~/ghq/work";
+        };
+        "ssh://git.eodc.eu" = {
+          root = "~/ghq/work";
+        };
       };
     };
     ignores = [

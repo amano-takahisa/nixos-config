@@ -5,9 +5,11 @@
     enable = true;
     settings = {
       git.diffRenderers = [
-        { name = "delta"; command = "delta --dark --paging=never"; }
+        {
+          name = "delta";
+          command = "delta --dark --paging=never";
+        }
       ];
     };
   };
 }
-

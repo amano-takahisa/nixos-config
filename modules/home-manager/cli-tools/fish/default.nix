@@ -12,7 +12,6 @@
       treel = "eza --tree --classify=auto --long";
       # gitstats = "fzf --preview 'git -C {} status -s && echo ----- && git -C {} lo -n 5 --oneline' --bind 'enter:execute(cd {} && $SHELL)+reload(ghq list -p)'";
 
-
       # Safe file operations
       rm = "rm -I";
 
@@ -46,12 +45,17 @@
         set -g fish_color_host '9ece6a'
       end
       set -g fish_color_host_remote $fish_color_host
-      ${if pkgs.stdenv.hostPlatform.isDarwin then ''
-        set -g fish_prompt_host_label 'chie-mac'
-        # SSH on macOS may start in the C locale. tmux would replace Unicode
-        # output with underscores unless its client sees a UTF-8 locale.
-        set -gx LC_CTYPE en_US.UTF-8
-      '' else ""}
+      ${
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          ''
+            set -g fish_prompt_host_label 'chie-mac'
+            # SSH on macOS may start in the C locale. tmux would replace Unicode
+            # output with underscores unless its client sees a UTF-8 locale.
+            set -gx LC_CTYPE en_US.UTF-8
+          ''
+        else
+          ""
+      }
       source ${./fish_prompt.fish}
       function fish_title
         set -q argv[1]; or set argv fish

@@ -5,17 +5,20 @@ let
 
   # Keep host identification visible while full-screen applications are running.
   theme =
-    if pkgs.stdenv.hostPlatform.isDarwin then {
-      background = "#3b2616";
-      border = "#a66328";
-      accent = "#ffb454";
-      label = "chie-mac";
-    } else {
-      background = linuxColor "#182a3a" "#202e19";
-      border = linuxColor "#365b7a" "#496539";
-      accent = linuxColor "#82aaff" "#9ece6a";
-      label = "#h";
-    };
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      {
+        background = "#3b2616";
+        border = "#a66328";
+        accent = "#ffb454";
+        label = "chie-mac";
+      }
+    else
+      {
+        background = linuxColor "#182a3a" "#202e19";
+        border = linuxColor "#365b7a" "#496539";
+        accent = linuxColor "#82aaff" "#9ece6a";
+        label = "#h";
+      };
 in
 
 {
@@ -110,7 +113,6 @@ in
       # send 'control + a' to applications
       bind-key C-a send-prefix
     '';
-
 
     # plugins = with pkgs; [
     #   tmuxPlugins.better-mouse-mode

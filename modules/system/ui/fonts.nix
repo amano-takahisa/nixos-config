@@ -69,9 +69,19 @@ in
 
     fontconfig = {
       defaultFonts = {
-        serif = [ "Noto Serif CJK JP" "Noto Serif" ];
-        sansSerif = [ "Noto Sans CJK JP" "Noto Sans" ];
-        monospace = [ "HackGen Console NF" "Hack Nerd Font Mono" "Noto Sans Mono CJK JP" ];
+        serif = [
+          "Noto Serif CJK JP"
+          "Noto Serif"
+        ];
+        sansSerif = [
+          "Noto Sans CJK JP"
+          "Noto Sans"
+        ];
+        monospace = [
+          "HackGen Console NF"
+          "Hack Nerd Font Mono"
+          "Noto Sans Mono CJK JP"
+        ];
         emoji = [ "Noto Color Emoji" ];
       };
       # localConf = ''

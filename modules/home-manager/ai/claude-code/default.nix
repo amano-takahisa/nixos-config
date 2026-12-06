@@ -1,16 +1,22 @@
-{ lib, pkgs, mcp-servers-nix, llm-agents, ... }:
+{
+  lib,
+  pkgs,
+  mcp-servers-nix,
+  llm-agents,
+  ...
+}:
 
 let
   hooksDir = ./hooks;
   hookNames = builtins.attrNames (
     lib.filterAttrs (_: type: type == "regular") (builtins.readDir hooksDir)
   );
-  hookFileEntries = builtins.listToAttrs (map
-    (name: {
+  hookFileEntries = builtins.listToAttrs (
+    map (name: {
       name = ".claude/hooks/${name}";
       value.source = hooksDir + "/${name}";
-    })
-    hookNames);
+    }) hookNames
+  );
 
 in
 {
@@ -108,7 +114,6 @@ in
         ];
       };
     };
-
 
     mcpServers =
       (mcp-servers-nix.lib.evalModule pkgs {

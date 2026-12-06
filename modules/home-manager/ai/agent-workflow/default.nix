@@ -6,12 +6,14 @@ let
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillsDir)
   );
 
-  skillEntries = prefix: builtins.listToAttrs (map
-    (name: {
-      name = "${prefix}/${name}";
-      value.source = skillsDir + "/${name}";
-    })
-    skillNames);
+  skillEntries =
+    prefix:
+    builtins.listToAttrs (
+      map (name: {
+        name = "${prefix}/${name}";
+        value.source = skillsDir + "/${name}";
+      }) skillNames
+    );
 in
 {
   home.file = {

@@ -59,7 +59,12 @@
 
   networking.firewall = rec {
     interfaces.tailscale0.allowedTCPPorts = [ 6768 ];
-    allowedTCPPortRanges = [{ from = 1714; to = 1764; }];
+    allowedTCPPortRanges = [
+      {
+        from = 1714;
+        to = 1764;
+      }
+    ];
     allowedUDPPortRanges = allowedTCPPortRanges;
   };
   networking.hostName = "msi";
@@ -122,7 +127,10 @@
   # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
   system.stateVersion = "25.05"; # Did you read the comment?
 
-  users.users.takahisa.extraGroups = [ "networkmanager" "uucp" ];
+  users.users.takahisa.extraGroups = [
+    "networkmanager"
+    "uucp"
+  ];
 
   xdg.portal = {
     enable = true;

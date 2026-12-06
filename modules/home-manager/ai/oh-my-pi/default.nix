@@ -16,7 +16,12 @@
 #
 # `.claude/agents` is deliberately not reused: omp skips foreign agent roots
 # because their frontmatter is not the OMP task-agent contract.
-{ lib, pkgs, oh-my-pi, ... }:
+{
+  lib,
+  pkgs,
+  oh-my-pi,
+  ...
+}:
 
 let
   hooksDir = ./hooks/pre;
