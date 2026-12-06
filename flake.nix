@@ -14,6 +14,7 @@
     nixvim.url = "github:nix-community/nixvim";
     # Personal Nixvim configuration, extracted to its own repo (ADR 0001).
     # Provides homeModules.default (used here) and a standalone `nix run` package.
+    nvim-config.inputs.nixvim.follows = "nixvim";
     nvim-config.inputs.nixpkgs.follows = "nixpkgs";
     nvim-config.url = "github:amano-takahisa/nixvim-config";
     # oh-my-pi (omp) coding agent; provides the `programs.omp` home-manager module.
@@ -26,7 +27,19 @@
     sops-nix.url = "github:Mic92/sops-nix";
   };
 
-  outputs = { self, nixpkgs, home-manager, nixvim, nvim-config, oh-my-pi, plasma-manager, nixos-wsl, mcp-servers-nix, llm-agents, sops-nix, ... }@inputs:
+  outputs =
+    {
+      nixpkgs,
+      home-manager,
+      nvim-config,
+      oh-my-pi,
+      plasma-manager,
+      nixos-wsl,
+      mcp-servers-nix,
+      llm-agents,
+      sops-nix,
+      ...
+    }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -38,7 +51,10 @@
         system = darwinSystem;
         config.allowUnfree = true;
       };
-      supportedPkgs = { ${system} = pkgs; ${darwinSystem} = darwinPkgs; };
+      supportedPkgs = {
+        ${system} = pkgs;
+        ${darwinSystem} = darwinPkgs;
+      };
 
       # Common modules for all hosts
       commonModules = [
@@ -49,44 +65,28 @@
         ./modules/home-manager/vcs
       ];
 
-      # Host-specific module configurations
+      desktopModules = [
+        ./modules/home-manager/browser
+        ./modules/home-manager/desktop
+        ./modules/home-manager/security
+        ./modules/home-manager/terminal
+        plasma-manager.homeModules.plasma-manager
+      ];
+
+      fullDesktopModules = desktopModules ++ [
+        ./modules/home-manager/ai
+        ./modules/home-manager/geospatial
+        ./modules/home-manager/graphics
+        ./modules/home-manager/misc
+        ./modules/home-manager/office
+      ];
+
       hostModules = {
-        # sx2 = commonModules; # No graphics for sx2
-        sx2 = commonModules ++ [
-          ./modules/home-manager/browser
-          ./modules/home-manager/desktop
-          nvim-config.homeModules.default
-          ./modules/home-manager/security
-          ./modules/home-manager/terminal
-        ];
-        msi = commonModules ++ [
-          ./modules/home-manager/ai
-          ./modules/home-manager/browser
-          ./modules/home-manager/desktop
-          nvim-config.homeModules.default
-          ./modules/home-manager/geospatial
-          ./modules/home-manager/graphics
-          ./modules/home-manager/misc
-          ./modules/home-manager/office
-          ./modules/home-manager/security
-          ./modules/home-manager/terminal
-        ];
-        tw = commonModules ++ [
-          ./modules/home-manager/ai
-          ./modules/home-manager/browser
-          ./modules/home-manager/desktop
-          nvim-config.homeModules.default
-          ./modules/home-manager/geospatial
-          ./modules/home-manager/graphics
-          ./modules/home-manager/misc
-          ./modules/home-manager/mozc
-          ./modules/home-manager/office
-          ./modules/home-manager/security
-          ./modules/home-manager/terminal
-        ];
-        wsl = commonModules ++ [
+        sx2 = desktopModules;
+        msi = fullDesktopModules;
+        tw = fullDesktopModules ++ [ ./modules/home-manager/mozc ];
+        wsl = [
           ./modules/home-manager/ai-wsl
-          nvim-config.homeModules.default
           ./modules/home-manager/geospatial-wsl
           ./modules/home-manager/graphics-wsl
           ./modules/home-manager/misc-wsl
@@ -102,14 +102,15 @@
       };
 
       # Common home-manager modules
-      hmCommonModules = hostName:
-        hostModules.${hostName} ++ [
+      hmCommonModules =
+        hostName:
+        commonModules
+        ++ hostModules.${hostName}
+        ++ [
+          nvim-config.homeModules.default
           sops-nix.homeManagerModules.sops
-        ] ++ lib.optionals (hostName != "wsl") [
-          plasma-manager.homeModules.plasma-manager
-        ] ++ [{
-          home.stateVersion = "25.05";
-        }];
+          { home.stateVersion = "25.05"; }
+        ];
 
       # Helper function to create NixOS home-manager integration
       mkHomeManager = hostName: {
@@ -122,11 +123,13 @@
       };
 
       # Helper function to create standalone home-manager configuration
-      mkHomeManagerConfiguration = hostName: home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        extraSpecialArgs = hmExtraSpecialArgs;
-        modules = hmCommonModules hostName;
-      };
+      mkHomeManagerConfiguration =
+        hostName:
+        home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          extraSpecialArgs = hmExtraSpecialArgs;
+          modules = hmCommonModules hostName;
+        };
 
       formatterPackages =
         pkgs: with pkgs; [
@@ -148,11 +151,9 @@
       ) supportedPkgs;
 
       # Use the same pinned Home Manager for evaluation and activation.
-      packages = lib.mapAttrs
-        (system: _: {
-          home-manager = home-manager.packages.${system}.home-manager;
-        })
-        supportedPkgs;
+      packages = lib.mapAttrs (system: _: {
+        home-manager = home-manager.packages.${system}.home-manager;
+      }) supportedPkgs;
 
       nixosConfigurations = {
         # sx2: Desktop without graphics tools
