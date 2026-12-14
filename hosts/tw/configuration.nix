@@ -1,11 +1,23 @@
 # TW host configuration - Desktop with NVIDIA GPU and Windows dual boot
 { pkgs, ... }:
 
+let
+  nas = "192.168.1.225";
+  nfsOptions = [
+    "_netdev"
+    "nofail"
+    "noauto"
+    "x-systemd.automount"
+    "x-systemd.idle-timeout=600"
+    "x-systemd.mount-timeout=10s"
+  ];
+in
 {
   imports = [
     ../../modules/system/common
     ../../modules/system/input/ime.nix
     ../../modules/system/services/geoclue2.nix
+    ../../modules/system/services/openvpn.nix
     ../../modules/system/ui/plasma.nix
     ./hardware-configuration.nix
   ];
@@ -46,6 +58,18 @@
   environment.variables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
+  };
+
+  fileSystems."/mnt/nas/public" = {
+    device = "${nas}:/volume1/Public";
+    fsType = "nfs";
+    options = nfsOptions;
+  };
+
+  fileSystems."/mnt/nas/share" = {
+    device = "${nas}:/volume1/share";
+    fsType = "nfs";
+    options = nfsOptions;
   };
 
   # NVIDIA GPU.
