@@ -20,7 +20,7 @@ let
   buildCores = {
     sx2 = 2;
     msi = 4;
-    tw = 2;
+    tw = 8;
     wsl = 2;
   };
 in
