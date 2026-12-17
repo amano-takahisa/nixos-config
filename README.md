@@ -363,9 +363,9 @@ Steps 1–3 apply when adding a native host without a checked-in configuration.
      | xargs -n1 ghq get --shallow
    ```
 
-#### Install Orca on Plasma (`msi`, `sx2`, and `tw`)
+#### Install Orca on Plasma (`msi` and `tw`)
 
-Home Manager adds the Orca launcher. Download the Linux x64 AppImage
+Home Manager adds the Orca launcher and runs it through `appimage-run`. Download the Linux x64 AppImage
 (`orca-linux.AppImage`) from the [official Orca releases](https://github.com/stablyai/orca/releases/latest).
 
 If you saved it to `~/Downloads`, run this as your regular user. The command
