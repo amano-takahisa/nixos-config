@@ -9,7 +9,6 @@ Multi-host NixOS and macOS user configuration managed with Nix flakes and home-m
 | Host     | Type                  | Desktop      | Notable Features                                 |
 | -------- | --------------------- | ------------ | ------------------------------------------------ |
 | msi      | Desktop               | KDE Plasma 6 | NVIDIA/CUDA, Waydroid, Podman, Geospatial tools  |
-| sx2      | Desktop               | KDE Plasma 6 | Lightweight desktop                              |
 | tw       | Desktop               | KDE Plasma 6 | Nixvim, Geospatial tools, Windows 11 boot entry  |
 | wsl      | WSL2                  | None         | Terminal-focused                                 |
 | chie-mac | macOS (Apple Silicon) | SSH          | Standalone Home Manager for takahisa; shared Mac |
@@ -18,7 +17,7 @@ Multi-host NixOS and macOS user configuration managed with Nix flakes and home-m
 
 ### NixOS system configuration
 
-Use `rebuild.sh` for system changes on `msi`, `sx2`, `tw`, and `wsl`.
+Use `rebuild.sh` for system changes on `msi`, `tw`, and `wsl`.
 The script uses `sudo` and defaults to `$HOSTNAME` and `switch`.
 
 ```bash
@@ -30,7 +29,7 @@ The script uses `sudo` and defaults to `$HOSTNAME` and `switch`.
 
 Use `home-rebuild.sh` without `sudo` to apply user packages and dotfiles on all
 hosts. The available targets are `takahisa@chie-mac`, `takahisa@msi`,
-`takahisa@sx2`, `takahisa@tw`, and `takahisa@wsl`. It defaults to `switch` and uses
+`takahisa@tw`, and `takahisa@wsl`. It defaults to `switch` and uses
 `$USER@$HOSTNAME` on Linux or `$USER@chie-mac` on macOS.
 
 ```bash
@@ -329,7 +328,7 @@ Steps 1–3 apply when adding a native host without a checked-in configuration.
 
    Select Band B/G (2.4 GHz) for your Wi-Fi connection.
 
-5. **Japanese input (Fcitx 5 / Mozc on `msi`, `sx2`, and `tw`)**
+5. **Japanese input (Fcitx 5 / Mozc on `msi` and `tw`)**
 
    NixOS installs Fcitx 5 and Mozc, and Home Manager selects Fcitx 5 as
    Plasma's Wayland input method. After applying both profiles, log out and
@@ -350,7 +349,7 @@ Steps 1–3 apply when adding a native host without a checked-in configuration.
    # Neovim Copilot
    # :Copilot auth
 
-   # Docker (rootless, on msi and sx2)
+   # Docker (rootless, on msi)
    systemctl --user enable --now docker
    docker run hello-world
    ```

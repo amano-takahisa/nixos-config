@@ -1,5 +1,5 @@
 {
-  description = "NixOS and Home Manager configuration for sx2, msi, tw, wsl, and chie-mac";
+  description = "NixOS and Home Manager configuration for msi, tw, wsl, and chie-mac";
 
   inputs = {
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -82,7 +82,6 @@
       ];
 
       hostModules = {
-        sx2 = desktopModules;
         msi = fullDesktopModules;
         tw = fullDesktopModules ++ [ ./modules/home-manager/mozc ];
         wsl = [
@@ -146,14 +145,6 @@
       }) supportedPkgs;
 
       nixosConfigurations = {
-        # sx2: Desktop without graphics tools
-        sx2 = nixpkgs.lib.nixosSystem {
-          modules = [
-            ./hosts/sx2/configuration.nix
-            sops-nix.nixosModules.sops
-          ];
-        };
-
         # msi: Full-featured desktop
         msi = nixpkgs.lib.nixosSystem {
           modules = [
@@ -181,7 +172,6 @@
 
       # Standalone home-manager configurations
       homeConfigurations = {
-        "takahisa@sx2" = mkHomeManagerConfiguration "sx2";
         "takahisa@msi" = mkHomeManagerConfiguration "msi";
         "takahisa@tw" = mkHomeManagerConfiguration "tw";
         "takahisa@wsl" = mkHomeManagerConfiguration "wsl";

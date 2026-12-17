@@ -4,7 +4,7 @@ set -e
 
 # Home Manager rebuild script with unfree packages enabled
 # Usage: ./home-rebuild.sh [user@host] [operation]
-# Example: ./home-rebuild.sh takahisa@sx2 switch
+# Example: ./home-rebuild.sh takahisa@tw switch
 
 if [[ $(uname -s) == Darwin ]]; then
   DEFAULT_HOST=chie-mac

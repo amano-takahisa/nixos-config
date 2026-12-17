@@ -10,7 +10,6 @@ let
   # cannot express "half of the cores". Pure flake evaluation also cannot read
   # the host's CPU count, so declare the logical cores per host and halve them.
   logicalCores = {
-    sx2 = 4; # old Intel laptop (2C/4T)
     msi = 8; # conservative; kept at 4 jobs, which already avoids OOM
     tw = 16;
     wsl = 4; # conservative; kept at 2 jobs, which already avoids OOM
@@ -18,7 +17,6 @@ let
   hostCores = logicalCores.${config.networking.hostName} or 4;
   # Limit parallelism within each build as well as the number of builds.
   buildCores = {
-    sx2 = 2;
     msi = 4;
     tw = 8;
     wsl = 2;

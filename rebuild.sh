@@ -4,9 +4,8 @@ set -e
 
 # NixOS rebuild script with unfree packages enabled
 # Usage: ./rebuild.sh [host] [operation]
-# Example: ./rebuild.sh sx2 switch
+# Example: ./rebuild.sh tw switch
 
-# HOST=${1:-sx2}
 HOST=${1:-$HOSTNAME}
 OPERATION=${2:-switch}
 
