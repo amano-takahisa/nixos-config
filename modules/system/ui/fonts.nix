@@ -45,6 +45,7 @@ in
       fira-code
       font-awesome
       font-awesome_5
+      hackgen-font
       hackgen-nf-font
       ipafont
       liberation_ttf
@@ -74,6 +75,7 @@ in
           "Noto Serif"
         ];
         sansSerif = [
+          "HackGen"
           "Noto Sans CJK JP"
           "Noto Sans"
         ];

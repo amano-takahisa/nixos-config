@@ -13,9 +13,15 @@
   programs.plasma = {
     enable = true;
 
-    fonts.fixedWidth = {
-      family = "HackGen Console NF";
-      pointSize = 9;
+    fonts = {
+      general = {
+        family = "HackGen";
+        pointSize = 10;
+      };
+      fixedWidth = {
+        family = "HackGen Console NF";
+        pointSize = 9;
+      };
     };
 
     workspace = {
@@ -126,13 +132,18 @@
       # Dolphin file manager
       "dolphinrc"."DetailsMode"."PreviewSize" = 16;
 
-      # # Konsole terminal
-      # "konsolerc"."Desktop Entry"."DefaultProfile" = "Main.profile";
-      # "konsolerc"."UiSettings"."ColorScheme" = "Breeze";
-
       # # Kate editor
       # "katerc"."General"."Show Full Path in Title" = true;
       # "katerc"."General"."Recent Files"."maxCount" = 20;
+    };
+  };
+
+  programs.konsole = {
+    enable = true;
+    defaultProfile = "HackGen";
+    profiles.HackGen.font = {
+      name = config.programs.plasma.fonts.fixedWidth.family;
+      size = config.programs.plasma.fonts.fixedWidth.pointSize;
     };
   };
 }
