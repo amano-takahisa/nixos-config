@@ -6,19 +6,16 @@
 { config, ... }:
 
 let
-  # `max-jobs` only accepts an integer or "auto" (all logical cores); nix.conf
-  # cannot express "half of the cores". Pure flake evaluation also cannot read
-  # the host's CPU count, so declare the logical cores per host and halve them.
-  logicalCores = {
-    msi = 8; # conservative; kept at 4 jobs, which already avoids OOM
-    tw = 16;
-    wsl = 4; # conservative; kept at 2 jobs, which already avoids OOM
+  # Per-host build limits account for memory pressure as well as CPU capacity.
+  maxJobs = {
+    msi = 4;
+    tw = 4; # Keep the desktop responsive while building CUDA packages.
+    wsl = 2;
   };
-  hostCores = logicalCores.${config.networking.hostName} or 4;
   # Limit parallelism within each build as well as the number of builds.
   buildCores = {
     msi = 4;
-    tw = 8;
+    tw = 4;
     wsl = 2;
   };
 in
@@ -49,7 +46,7 @@ in
     ];
 
     # Build optimization settings
-    max-jobs = builtins.div hostCores 2; # Half the host's logical cores
+    max-jobs = maxJobs.${config.networking.hostName} or 2;
     cores = buildCores.${config.networking.hostName} or 1;
 
     # Network optimization
