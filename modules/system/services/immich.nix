@@ -1,0 +1,78 @@
+# Immich on tw: photo/video management, media on the NAS, database on local NVMe.
+{ lib, pkgs, ... }:
+
+let
+  mediaPath = "/mnt/nas/share/immich";
+  publicHost = "tw.tailef5943.ts.net";
+in
+{
+  services.immich = {
+    enable = true;
+    host = "127.0.0.1";
+    port = 2283;
+    mediaLocation = mediaPath;
+    # NVIDIA RTX 5060 Ti and the AMD iGPU render nodes.
+    accelerationDevices = [
+      "/dev/nvidia0"
+      "/dev/nvidiactl"
+      "/dev/nvidia-uvm"
+      "/dev/nvidia-uvm-tools"
+      "/dev/nvidia-modeset"
+      "/dev/dri/renderD128"
+      "/dev/dri/renderD129"
+    ];
+  };
+
+  # Nixpkgs builds onnxruntime for CPU/OpenVINO only. Rebuild it with the CUDA
+  # execution provider so Immich's machine-learning service uses the NVIDIA GPU
+  # instead of hogging the CPU during face detection, smart search, and OCR.
+  # Compile only for the RTX 5060 Ti (sm_120); nixpkgs would build 10 arches.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      onnxruntime = prev.onnxruntime.override {
+        cudaSupport = true;
+        tensorrtSupport = false;
+        ncclSupport = false;
+        cudaPackages = prev.cudaPackages // {
+          flags = prev.cudaPackages.flags // {
+            cmakeCudaArchitecturesString = "120";
+          };
+        };
+      };
+    })
+  ];
+
+  # The NAS media directory is provisioned as takahisa:users with mode 2770
+  # (see README). Grant the immich service user access through the users group.
+  users.users.immich.extraGroups = [ "users" ];
+
+  # The module's tmpfiles rule chowns/chmods the media directory as root; on the
+  # NFS mount that is squashed to nobody, so the directory is managed out of band.
+  systemd.tmpfiles.settings.immich = lib.mkForce { };
+
+  # Never let Immich start before the NAS is mounted, so uploads cannot be
+  # written into the empty local mountpoint.
+  systemd.services.immich-server = {
+    bindsTo = [ "mnt-nas-share.mount" ];
+    after = [ "mnt-nas-share.mount" ];
+    serviceConfig.ReadOnlyPaths = [ "-/mnt/nas/share/photo" ];
+  };
+
+  # Tailscale Serve terminates HTTPS with a Tailscale-provisioned certificate
+  # and proxies to the loopback-only Immich listener.
+  systemd.services.tailscale-serve-immich = {
+    description = "Serve Immich over Tailscale HTTPS on ${publicHost}";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "tailscaled.service" ];
+    after = [
+      "tailscaled.service"
+      "immich-server.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:2283";
+      ExecStop = "${pkgs.tailscale}/bin/tailscale serve --https=443 off";
+    };
+  };
+}

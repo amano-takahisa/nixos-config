@@ -8,7 +8,6 @@ let
     "nofail"
     "noauto"
     "x-systemd.automount"
-    "x-systemd.idle-timeout=600"
     "x-systemd.mount-timeout=10s"
   ];
 in
@@ -17,6 +16,7 @@ in
     ../../modules/system/common
     ../../modules/system/input/ime.nix
     ../../modules/system/services/geoclue2.nix
+    ../../modules/system/services/immich.nix
     ../../modules/system/services/openvpn.nix
     ../../modules/system/ui/plasma.nix
     ./hardware-configuration.nix
@@ -63,12 +63,13 @@ in
   fileSystems."/mnt/nas/public" = {
     device = "${nas}:/volume1/Public";
     fsType = "nfs";
-    options = nfsOptions;
+    options = nfsOptions ++ [ "x-systemd.idle-timeout=600" ];
   };
 
   fileSystems."/mnt/nas/share" = {
     device = "${nas}:/volume1/share";
     fsType = "nfs";
+    # Keep the mount active while immich-server depends on it.
     options = nfsOptions;
   };
 
@@ -79,9 +80,10 @@ in
     open = true;
   };
 
-  # Allow SSH and KRDP connections over Tailscale only.
+  # Allow SSH, Immich HTTPS, and KRDP connections over Tailscale only.
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
     22
+    443
     3389
     6768
   ];
