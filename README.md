@@ -705,6 +705,93 @@ sudo systemctl status openvpn-client
 sudo journalctl -u openvpn-client
 ```
 
+## Immich (tw)
+
+Immich runs on `tw` with its media library on the NAS at
+`/mnt/nas/share/immich`. PostgreSQL and Redis stay on the local NVMe, and Immich
+listens only on `127.0.0.1:2283`. Tailscale Serve exposes it over HTTPS at
+`https://tw.tailef5943.ts.net` to devices in the tailnet; no public ports are
+opened. Use that URL on `tw` and on the Android phone while Tailscale is
+connected.
+
+### Prepare the NAS directory
+
+The media directory is not managed by `tmpfiles` because the NFS export squashes
+root. Create it once on the NAS, group-writable by `users` (the `immich` service
+user is a member of that group):
+
+```bash
+mkdir -p /mnt/nas/share/immich
+chgrp users /mnt/nas/share/immich
+chmod 2770 /mnt/nas/share/immich
+```
+
+### Apply and first login
+
+```bash
+./rebuild.sh tw switch
+```
+
+Open `https://tw.tailef5943.ts.net` and create the administrator account on the
+first visit. In **Administration → Settings**, set the external domain to
+`https://tw.tailef5943.ts.net` so shared links use the Tailscale address. In the
+Android app, sign in with the same URL while Tailscale is connected.
+
+If the NAS is unavailable at boot, Immich's server will fail to start. Once
+the NAS is reachable again, start the server manually:
+
+```bash
+sudo systemctl start immich-server.service
+```
+
+### GPU acceleration
+
+Nixpkgs' `onnxruntime` is CPU/OpenVINO-only by default, so the module overrides
+it with CUDA support. Immich's machine-learning service (face detection, smart
+search, OCR) then uses the NVIDIA GPU instead of the CPU. The Immich services are
+granted access to `/dev/nvidia*` and the DRI render nodes. After rebuilding,
+machine-learning logs should list `CUDAExecutionProvider` first when loading
+models. For video transcoding, enable NVIDIA NVENC under **Administration →
+Settings → Video Transcoding**; it uses the same GPU device access.
+
+The CUDA build targets only the RTX 5060 Ti (`sm_120`). The `tw` build limits
+are set to one concurrent build with two cores to reduce resource pressure
+when compiling ONNX Runtime. The first CUDA build can still take a long time.
+
+### Migrate from Google Photos
+
+Use [immich-go](https://github.com/simulot/immich-go) with a Google Photos
+Takeout archive.
+
+1. At <https://takeout.google.com>, select only **Google Photos**, choose `.zip`
+   and a 50 GB archive size, and download the archives. Save them on the NAS,
+   for example in `/mnt/nas/share/immich-import/`, so they do not fill the local
+   NVMe.
+2. In Immich, open **Account Settings → API Keys** and create a key for the
+   administrator account.
+3. From the repository on `tw`, run a dry run first, then the real import:
+
+```bash
+export IMMICH_API_KEY='...'
+nix shell --inputs-from . nixpkgs#immich-go -c immich-go upload \
+  from-google-photos \
+  --server http://127.0.0.1:2283 \
+  --api-key "$IMMICH_API_KEY" \
+  --admin-api-key "$IMMICH_API_KEY" \
+  --dry-run \
+  /mnt/nas/share/immich-import/takeout-*.zip
+```
+
+Remove `--dry-run` once the report looks right. immich-go keeps Takeout
+metadata, restores albums, and skips assets already on the server, so
+re-running is safe. Review the final summary and Immich's job queue afterwards.
+
+The existing photo archive at `/mnt/nas/share/photo` is not imported
+automatically; add it as an external library from **Administration → External
+Libraries** if it should also be browsable in Immich. Immich's server has
+read-only access to this archive, so the original files cannot be modified or
+deleted through Immich.
+
 ## TODO
 
 - <https://github.com/rickhowe/spotdiff.vim>
