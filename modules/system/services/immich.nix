@@ -4,10 +4,30 @@
 let
   mediaPath = "/mnt/nas/share/immich";
   publicHost = "tw.tailef5943.ts.net";
+
+  # Rebuild ONNX Runtime with the CUDA execution provider for Immich's
+  # machine-learning service. Keep the override local to Immich so other
+  # packages that depend on ONNX Runtime can use the standard binary cache.
+  # Compile only for the RTX 5060 Ti (sm_120); nixpkgs would build 10 arches.
+  immichPkgs = pkgs.extend (
+    _final: prev: {
+      onnxruntime = prev.onnxruntime.override {
+        cudaSupport = true;
+        tensorrtSupport = false;
+        ncclSupport = false;
+        cudaPackages = prev.cudaPackages // {
+          flags = prev.cudaPackages.flags // {
+            cmakeCudaArchitecturesString = "120";
+          };
+        };
+      };
+    }
+  );
 in
 {
   services.immich = {
     enable = true;
+    package = immichPkgs.immich;
     host = "127.0.0.1";
     port = 2283;
     mediaLocation = mediaPath;
@@ -22,25 +42,6 @@ in
       "/dev/dri/renderD129"
     ];
   };
-
-  # Nixpkgs builds onnxruntime for CPU/OpenVINO only. Rebuild it with the CUDA
-  # execution provider so Immich's machine-learning service uses the NVIDIA GPU
-  # instead of hogging the CPU during face detection, smart search, and OCR.
-  # Compile only for the RTX 5060 Ti (sm_120); nixpkgs would build 10 arches.
-  nixpkgs.overlays = [
-    (_final: prev: {
-      onnxruntime = prev.onnxruntime.override {
-        cudaSupport = true;
-        tensorrtSupport = false;
-        ncclSupport = false;
-        cudaPackages = prev.cudaPackages // {
-          flags = prev.cudaPackages.flags // {
-            cmakeCudaArchitecturesString = "120";
-          };
-        };
-      };
-    })
-  ];
 
   # The NAS media directory is provisioned as takahisa:users with mode 2770
   # (see README). Grant the immich service user access through the users group.
