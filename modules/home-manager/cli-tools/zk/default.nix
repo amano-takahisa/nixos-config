@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
 # Usage example
 # :e `zk daily`
@@ -65,7 +65,7 @@ in
 
       tool = {
         editor = "nvim";
-        shell = "/etc/profiles/per-user/takahisa/bin/fish";
+        shell = lib.getExe config.programs.fish.package;
         pager = "less -FIRX";
         fzf-preview = "bat -p --color always {-1}";
       };
