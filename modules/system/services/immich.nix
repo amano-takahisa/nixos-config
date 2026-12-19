@@ -8,16 +8,21 @@ let
   # Rebuild ONNX Runtime with the CUDA execution provider for Immich's
   # machine-learning service. Keep the override local to Immich so other
   # packages that depend on ONNX Runtime can use the standard binary cache.
-  # Compile only for the RTX 5060 Ti (sm_120); nixpkgs would build 10 arches.
+  # ONNX Runtime 1.27.1 needs a pre-Blackwell architecture to build the CUDA
+  # MoE kernels; otherwise the CUDA provider has unresolved symbols.
+  # Include sm_90 alongside the RTX 5060 Ti's sm_120 (upstream PR #29824).
   immichPkgs = pkgs.extend (
     _final: prev: {
       onnxruntime = prev.onnxruntime.override {
         cudaSupport = true;
+        # Fall back to CPU if CUDA is unavailable; OpenVINO GPU model loading
+        # fails on this host with CL_MEM_OBJECT_ALLOCATION_FAILURE.
+        openvinoSupport = false;
         tensorrtSupport = false;
         ncclSupport = false;
         cudaPackages = prev.cudaPackages // {
           flags = prev.cudaPackages.flags // {
-            cmakeCudaArchitecturesString = "120";
+            cmakeCudaArchitecturesString = "90;120";
           };
         };
       };

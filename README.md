@@ -754,7 +754,11 @@ machine-learning logs should list `CUDAExecutionProvider` first when loading
 models. For video transcoding, enable NVIDIA NVENC under **Administration →
 Settings → Video Transcoding**; it uses the same GPU device access.
 
-The CUDA build targets only the RTX 5060 Ti (`sm_120`). The `tw` build limits
+The CUDA build targets the RTX 5060 Ti (`sm_120`) and also includes `sm_90`
+to work around an ONNX Runtime 1.27.1 CUDA provider linking issue
+([upstream PR #29824](https://github.com/microsoft/onnxruntime/pull/29824)).
+OpenVINO is disabled so the machine-learning service can fall back to CPU
+if CUDA is unavailable. The `tw` build limits
 are set to one concurrent build with two cores to reduce resource pressure
 when compiling ONNX Runtime. The first CUDA build can still take a long time.
 
