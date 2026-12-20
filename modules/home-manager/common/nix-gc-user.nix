@@ -13,9 +13,9 @@
     Unit.Description = "Garbage collect user Nix profiles (home-manager, nix profile)";
     Service = {
       Type = "oneshot";
-      # Deletes generations older than 14 days across all user profiles, then
+      # Deletes generations older than 7 days across all user profiles, then
       # collects any store paths that are no longer referenced.
-      ExecStart = "${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 14d";
+      ExecStart = "${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 7d";
     };
   };
 
