@@ -15,7 +15,7 @@
     settings = {
       user = {
         name = "Taka";
-        email = "amano.takahisa@gmail.com";
+        email = "git-commit@id.iamama.at";
       };
       alias = {
         aliases = "config --get-regexp '^alias\\.'";
