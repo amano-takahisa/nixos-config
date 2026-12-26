@@ -21,17 +21,18 @@ workflow instructions.
 
 ## Available skills
 
-| Skill            | Use it for                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| `grill-me`       | Clarify a vague request and produce agreed scope and acceptance criteria.                       |
-| `adr`            | Record a durable architecture decision, or inspect and update existing ADRs.                    |
-| `write-plan`     | Create or inspect a persistent plan for work that spans multiple steps or sessions.             |
-| `next`           | Continue the next incomplete task from an issue or saved plan.                                  |
-| `execute-plan`   | Finish all remaining plan tasks with verification, progress updates, and focused local commits. |
-| `verify-change`  | Run the relevant checks and confirm a user-visible flow.                                        |
-| `review-changes` | Review a diff against its acceptance criteria without editing it.                               |
-| `parallelize`    | Decide whether bounded independent work can safely run in parallel and coordinate integration.  |
-| `commit`         | Prepare and make focused local commits following the repository's history.                      |
+| Skill                     | Use it for                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `grill-me`                | Clarify a vague request and produce agreed scope and acceptance criteria.                       |
+| `adr`                     | Record a durable architecture decision, or inspect and update existing ADRs.                    |
+| `write-plan`              | Create or inspect a persistent plan for work that spans multiple steps or sessions.             |
+| `next`                    | Continue the next incomplete task from an issue or saved plan.                                  |
+| `execute-plan`            | Finish all remaining plan tasks with verification, progress updates, and focused local commits. |
+| `delegate-implementation` | Supervise an OMP implementation worker in Orca and verify its changes.                          |
+| `verify-change`           | Run the relevant checks and confirm a user-visible flow.                                        |
+| `review-changes`          | Review a diff against its acceptance criteria without editing it.                               |
+| `parallelize`             | Decide whether bounded independent work can safely run in parallel and coordinate integration.  |
+| `commit`                  | Prepare and make focused local commits following the repository's history.                      |
 
 Invoke a skill using the host's syntax:
 
@@ -89,6 +90,20 @@ The executor reports available model selections and limitations. Without native
 subagents it works serially and labels its review as self-review; without isolated
 worktrees it runs implementation sequentially. This repository's current OMP
 model roles all use the same model, so they do not establish the preferred split.
+
+## Delegating implementation in Orca
+
+Use `delegate-implementation` from a parent session with Orca orchestration
+available. The parent reviews and verifies each result. Examples for Codex
+
+```text
+$delegate-implementation Implement A1 from docs/plans/002-example.md
+$delegate-implementation Implement the remaining tasks in docs/plans/002-example.md
+```
+
+The worker uses the OpenCode Go DeepSeek Flash default in OMP settings unless
+you specify a model. Tasks run sequentially in the current checkout by default.
+Request local commits explicitly if wanted.
 
 ## Parallel work
 
