@@ -82,6 +82,8 @@ in
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # tailscaled can be active while its backend is still in NoState.
+      ExecStartPre = "${pkgs.tailscale}/bin/tailscale wait --timeout=60s";
       ExecStart = "${pkgs.tailscale}/bin/tailscale serve --bg --https=443 http://127.0.0.1:2283";
       ExecStop = "${pkgs.tailscale}/bin/tailscale serve --https=443 off";
     };
