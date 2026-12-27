@@ -9,13 +9,13 @@ let
   # Per-host build limits account for memory pressure as well as CPU capacity.
   maxJobs = {
     msi = 4;
-    tw = 4; # Keep the desktop responsive while building CUDA packages.
+    tw = 2; # Keep the desktop responsive while building CUDA packages.
     wsl = 2;
   };
   # Limit parallelism within each build as well as the number of builds.
   buildCores = {
     msi = 4;
-    tw = 4;
+    tw = 8;
     wsl = 2;
   };
 in
