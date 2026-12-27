@@ -9,7 +9,7 @@ Multi-host NixOS and macOS user configuration managed with Nix flakes and home-m
 | Host     | Type                  | Desktop      | Notable Features                                 |
 | -------- | --------------------- | ------------ | ------------------------------------------------ |
 | msi      | Desktop               | KDE Plasma 6 | NVIDIA/CUDA, Waydroid, Podman, Geospatial tools  |
-| tw       | Desktop               | KDE Plasma 6 | Nixvim, Geospatial tools, Windows 11 boot entry  |
+| tw       | Desktop               | KDE Plasma 6 | Nixvim, Podman, Geospatial tools, Windows 11 boot entry  |
 | wsl      | WSL2                  | None         | Terminal-focused                                 |
 | chie-mac | macOS (Apple Silicon) | SSH          | Standalone Home Manager for takahisa; shared Mac |
 
@@ -746,21 +746,27 @@ sudo systemctl start immich-server.service
 
 ### GPU acceleration
 
-Nixpkgs' `onnxruntime` is CPU/OpenVINO-only by default, so the module overrides
-it with CUDA support. Immich's machine-learning service (face detection, smart
-search, OCR) then uses the NVIDIA GPU instead of the CPU. The Immich services are
-granted access to `/dev/nvidia*` and the DRI render nodes. After rebuilding,
-machine-learning logs should list `CUDAExecutionProvider` first when loading
-models. For video transcoding, enable NVIDIA NVENC under **Administration →
-Settings → Video Transcoding**; it uses the same GPU device access.
+The native Immich server sends machine-learning requests to
+`http://127.0.0.1:3003`. Podman runs the official
+`ghcr.io/immich-app/immich-machine-learning:v<server-version>-cuda` image
+with NVIDIA CDI access to the RTX 5060 Ti. The image tag follows the Nixpkgs
+Immich version. This avoids compiling CUDA-enabled ONNX Runtime locally.
+Rootless Docker remains available for development.
 
-The CUDA build targets the RTX 5060 Ti (`sm_120`) and also includes `sm_90`
-to work around an ONNX Runtime 1.27.1 CUDA provider linking issue
-([upstream PR #29824](https://github.com/microsoft/onnxruntime/pull/29824)).
-OpenVINO is disabled so the machine-learning service can fall back to CPU
-if CUDA is unavailable. The `tw` build limits
-are set to one concurrent build with two cores to reduce resource pressure
-when compiling ONNX Runtime. The first CUDA build can still take a long time.
+The first start needs network access to pull the image and download models.
+Podman stores models in the `immich-model-cache` volume mounted at `/cache`.
+The container has no NAS mount. After switching, check the service and GPU
+access, then trigger a smart search job and look for `CUDAExecutionProvider`
+in the logs.
+
+```bash
+systemctl status podman-immich-machine-learning.service
+sudo podman exec immich-machine-learning nvidia-smi
+sudo podman logs --tail 100 immich-machine-learning
+```
+
+For video transcoding, enable NVIDIA NVENC under **Administration → Settings
+→ Video Transcoding**. The native server retains direct GPU access.
 
 ### Migrate from Google Photos
 

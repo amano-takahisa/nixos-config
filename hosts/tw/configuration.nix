@@ -18,6 +18,7 @@ in
     ../../modules/system/services/geoclue2.nix
     ../../modules/system/services/immich.nix
     ../../modules/system/services/openvpn.nix
+    ../../modules/system/services/podman.nix
     ../../modules/system/ui/plasma.nix
     ./hardware-configuration.nix
   ];

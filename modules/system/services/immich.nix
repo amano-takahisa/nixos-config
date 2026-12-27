@@ -1,38 +1,43 @@
 # Immich on tw: photo/video management, media on the NAS, database on local NVMe.
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   mediaPath = "/mnt/nas/share/immich";
   publicHost = "tw.tailef5943.ts.net";
 
-  # Rebuild ONNX Runtime with the CUDA execution provider for Immich's
-  # machine-learning service. Keep the override local to Immich so other
-  # packages that depend on ONNX Runtime can use the standard binary cache.
-  # ONNX Runtime 1.27.1 needs a pre-Blackwell architecture to build the CUDA
-  # MoE kernels; otherwise the CUDA provider has unresolved symbols.
-  # Include sm_90 alongside the RTX 5060 Ti's sm_120 (upstream PR #29824).
-  immichPkgs = pkgs.extend (
-    _final: prev: {
-      onnxruntime = prev.onnxruntime.override {
-        cudaSupport = true;
-        # Fall back to CPU if CUDA is unavailable; OpenVINO GPU model loading
-        # fails on this host with CL_MEM_OBJECT_ALLOCATION_FAILURE.
-        openvinoSupport = false;
-        tensorrtSupport = false;
-        ncclSupport = false;
-        cudaPackages = prev.cudaPackages // {
-          flags = prev.cudaPackages.flags // {
-            cmakeCudaArchitecturesString = "90;120";
-          };
-        };
-      };
-    }
-  );
+  immich = config.services.immich;
+  cdiGenerator = "nvidia-container-toolkit-cdi-generator.service";
 in
 {
+  hardware.nvidia-container-toolkit.enable = true;
+
+  virtualisation.oci-containers = {
+    backend = "podman";
+    containers.immich-machine-learning = {
+      image = "ghcr.io/immich-app/immich-machine-learning:v${immich.package.version}-cuda";
+      devices = [ "nvidia.com/gpu=all" ];
+      ports = [ "127.0.0.1:${toString immich.machine-learning.port}:3003" ];
+      volumes = [ "immich-model-cache:/cache" ];
+    };
+  };
+
+  systemd.services.podman-immich-machine-learning = {
+    wants = [ cdiGenerator ];
+    after = [ cdiGenerator ];
+  };
+
   services.immich = {
     enable = true;
-    package = immichPkgs.immich;
+    # The NixOS module also uses these settings for the server's ML endpoint.
+    machine-learning = {
+      enable = false;
+      host = "127.0.0.1";
+    };
     host = "127.0.0.1";
     port = 2283;
     mediaLocation = mediaPath;
