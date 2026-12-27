@@ -116,21 +116,25 @@ in
     };
 
     mcpServers =
-      (mcp-servers-nix.lib.evalModule pkgs {
-        programs = {
-          context7.enable = true;
-          playwright.enable = true;
-          nixos.enable = false; # Disabled due to dependency conflict with mcp version
-          serena = {
-            enable = true;
-            args = [
-              "--context"
-              "ide-assistant"
-              "--enable-web-dashboard"
-              "False"
-            ];
+      (mcp-servers-nix.lib.evalModule pkgs (
+        { servers, ... }: {
+          programs = {
+            context7.enable = true;
+            playwright.enable = true;
+            nixos.enable = false; # Disabled due to dependency conflict with mcp version
+            serena = {
+              enable = true;
+              # Match the Python distribution name until mcp-servers-nix fixes its pname.
+              package = servers.serena.overrideAttrs { pname = "serena-agent"; };
+              args = [
+                "--context"
+                "ide-assistant"
+                "--enable-web-dashboard"
+                "False"
+              ];
+            };
           };
-        };
-      }).config.settings.servers;
+        }
+      )).config.settings.servers;
   };
 }
