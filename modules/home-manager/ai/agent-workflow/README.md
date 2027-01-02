@@ -24,6 +24,7 @@ workflow instructions.
 | Skill                     | Use it for                                                                                      |
 | ------------------------- | ----------------------------------------------------------------------------------------------- |
 | `grill-me`                | Clarify a vague request and produce agreed scope and acceptance criteria.                       |
+| `sync-fork`               | Set up or sync a fork, verify the result, and request approval before pushing.                  |
 | `adr`                     | Record a durable architecture decision, or inspect and update existing ADRs.                    |
 | `write-plan`              | Create or inspect a persistent plan for work that spans multiple steps or sessions.             |
 | `next`                    | Continue the next incomplete task from an issue or saved plan.                                  |
@@ -136,3 +137,15 @@ The oh-my-pi-specific Chrome/CDP instructions are maintained in
 `modules/home-manager/ai/oh-my-pi/BROWSER.md` and installed as
 `~/.omp/agent/BROWSER.md`. Read them only when using oh-my-pi's browser on this
 host; other tools keep using their own browser integrations.
+
+## Syncing a fork
+
+Invoke `$sync-fork init` in a clone with a fork on `origin` and its parent on
+`upstream`. Specify the ordered `feat/*` branches and the verification command.
+Use `$sync-fork` for routine updates or `$sync-fork rebase feat/example` to
+refresh one feature. The skill uses Python 3.9+ and Git 2.45+ and keeps settings
+in the clone's common Git directory. See [the skill](skills/sync-fork/SKILL.md)
+for the history format and publication safeguards.
+
+Run the offline integration tests from the repository root with
+`direnv exec . python3 -B -m unittest discover -s modules/home-manager/ai/agent-workflow/skills/sync-fork/tests`.
