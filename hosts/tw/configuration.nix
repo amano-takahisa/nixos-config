@@ -36,6 +36,8 @@ in
   };
   boot.loader.timeout = 5;
 
+  zramSwap.enable = true;
+
   environment.etc."xdg/autostart/lock-plasma-session.desktop".text = ''
     [Desktop Entry]
     Type=Application
