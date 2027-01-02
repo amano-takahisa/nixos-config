@@ -737,8 +737,9 @@ first visit. In **Administration → Settings**, set the external domain to
 `https://tw.tailef5943.ts.net` so shared links use the Tailscale address. In the
 Android app, sign in with the same URL while Tailscale is connected.
 
-If the NAS is unavailable at boot, Immich's server will fail to start. Once
-the NAS is reachable again, start the server manually:
+If the NAS is unavailable at boot, `immich-start-retry.service` retries
+startup every minute until Immich starts successfully. The NAS mount remains
+mandatory. A later manual stop stays in effect. To retry immediately:
 
 ```bash
 sudo systemctl start immich-server.service

@@ -69,6 +69,25 @@ in
     serviceConfig.ReadOnlyPaths = [ "-/mnt/nas/share/photo" ];
   };
 
+  # A failed mount cancels the start job before Restart= can take effect.
+  # Retry the whole transaction until the first successful start this boot.
+  systemd.timers.immich-start-retry = {
+    wantedBy = [ "timers.target" ];
+    timerConfig.OnBootSec = "1min";
+  };
+
+  systemd.services.immich-start-retry = {
+    description = "Retry Immich startup after a NAS mount failure";
+    after = [ "immich-server.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.systemd}/bin/systemctl start immich-server.service";
+      Restart = "on-failure";
+      RestartSec = "1min";
+      RemainAfterExit = true;
+    };
+  };
+
   # Tailscale Serve terminates HTTPS with a Tailscale-provisioned certificate
   # and proxies to the loopback-only Immich listener.
   systemd.services.tailscale-serve-immich = {
